@@ -27,7 +27,7 @@ const usernameABI = [
 ];
 
 // Replace with your NEW deployed BigFund rewards contract address.
-const contractAddress = "0x2bd4968c1fC8a385C00D53a9Ee695141F44169D1";
+const contractAddress = "0x9C0dCA6fc1faD57070E82c3D5FefF55dC3531004";
 
 const usdtAddress =
     "0xc2132D05D31c914a87C6611C10748AEb04B58e8F";
@@ -1004,7 +1004,7 @@ async function loadLeaderboard(){
 // READ EVENTS (DEBUG)
 // ==========================
 
-const DEPLOY_BLOCK = 97175019;
+const DEPLOY_BLOCK = 98105375;
 
 const latestBlock = await provider.getBlockNumber();
 
