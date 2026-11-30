@@ -3382,6 +3382,8 @@ button.mainBtn {
 
 #approveUSDTSection h2,
 #claimRewardSection h2,
+#dashboardSection h2,
+#joinLevelsSection h2,
 .card:has(#status) h2,
 .card:has(button[onclick="claimMonthlyRoyalty()"]) .claimRewardBtn {
     position: relative;
