@@ -3377,3 +3377,13 @@ button.mainBtn {
     font-weight: bold;
     cursor: pointer;
 }
+
+
+
+#approveUSDTSection h2,
+#claimRewardSection h2,
+.card:has(#status) h2,
+.card:has(button[onclick="claimMonthlyRoyalty()"]) .claimRewardBtn {
+    position: relative;
+    top: -5px;
+}
