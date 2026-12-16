@@ -1013,3 +1013,9 @@ input:focus,select:focus,textarea:focus {
   .tabs .tab { flex: 1 1 0; min-width: 0; padding: 11px 8px; font-size: 12px; }
   .big-coin-listing { padding: 22px 16px !important; }
 }
+
+
+
+.mainBtn {
+    display: none !important;
+}
