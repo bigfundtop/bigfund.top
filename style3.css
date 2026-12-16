@@ -1,1633 +1,467 @@
 
-/* ==========================================================
-   BIGFUND — WORLD CLASS LUXURY MLM DASHBOARD
-   OBSIDIAN BLACK • CHAMPAGNE GOLD • PLATINUM
-   COMPLETE STYLE3.CSS
-========================================================== */
+/* =========================================================
+   BIGFUND — EXECUTIVE DASHBOARD FINAL REFINEMENT
+   Same Black + Champagne Gold Theme
+   Append at the VERY END of style2.css
+========================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
-
-:root {
-  --bg: #08090d;
-  --bg2: #0d0e14;
-  --panel: #12131b;
-  --panel2: #181922;
-  --panel3: #20212a;
-
-  --gold: #c9a45c;
-  --gold2: #e8ca86;
-  --gold3: #f8e7b8;
-  --gold-dark: #8f6c32;
-
-  --white: #f5f3ed;
-  --silver: #c5c6ce;
-  --muted: #92939e;
-
-  --line: rgba(201,164,92,.20);
-  --line2: rgba(255,255,255,.075);
-
-  --success: #65c99b;
-  --danger: #e58c8c;
-
-  --radius: 20px;
-  --shadow: 0 18px 55px rgba(0,0,0,.38);
+/* 1. COMPACT MAIN DASHBOARD */
+#dashboard {
+  width: min( calc(100% - 36px), 1220px );
+  margin: 16px auto;
 }
 
-/* ================= GLOBAL ================= */
-
-* {
-  box-sizing: border-box;
+#dashboard .card,
+#dashboard .box {
+  padding: 17px !important;
+  margin: 12px auto !important;
+  border-radius: 17px !important;
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 90px;
+#dashboard h2 {
+  font-size: 17px !important;
+  margin-bottom: 13px !important;
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  color: var(--white);
-  background:
-    radial-gradient(ellipse at 50% -15%, rgba(201,164,92,.10), transparent 42%),
-    radial-gradient(ellipse at 100% 35%, rgba(116,95,143,.045), transparent 35%),
-    var(--bg);
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  line-height: 1.65;
-  overflow-x: hidden;
+#dashboard h3 {
+  font-size: 14px !important;
 }
 
-button,
-input {
-  font: inherit;
+/* 2. MORE COLUMNS — SMALLER INFO BOXES */
+#systemBox,
+#userBox {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+  width: 100% !important;
 }
 
-button {
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-a {
-  color: var(--gold2);
-  text-decoration: none;
-  transition: .25s ease;
-}
-
-a:hover {
-  color: white;
-}
-
-::selection {
-  background: var(--gold);
-  color: #08090d;
-}
-
-/* ================= MAIN CONTAINER ================= */
-
-.container {
-  width: min(1180px, calc(100% - 36px));
-  margin: 0 auto;
-}
-
-.card,
-.box,
-.bf-pool-card,
-.leaderboard-card,
-.faq-section,
-#roadmap,
-.calculator-card {
-  position: relative;
-  overflow: hidden;
-  margin: 22px auto;
-  padding: 26px;
-  border: 1px solid var(--line2);
-  border-radius: var(--radius);
-  background:
-    linear-gradient(145deg, rgba(255,255,255,.035), transparent 45%),
-    linear-gradient(145deg, #171820, #101117 75%);
-  box-shadow: var(--shadow);
-}
-
-.card::before,
-.bf-pool-card::before,
-.leaderboard-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 8%;
-  width: 84%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(232,202,134,.65), transparent);
-  pointer-events: none;
-}
-
-h2 {
-  margin: 0 0 22px;
-  color: var(--white);
-  font-family: 'Manrope', sans-serif;
-  font-size: clamp(21px, 3vw, 27px);
-  font-weight: 800;
-  letter-spacing: -.65px;
-}
-
-h3 {
-  color: var(--gold2);
-}
-
-p {
-  color: var(--silver);
-}
-
-/* ================= LOGO ================= */
-
-.bigfund-logo {
-  display: block;
-  width: min(310px, 78%);
-  max-height: 125px;
-  object-fit: contain;
-  margin: 20px auto 12px;
-  filter: drop-shadow(0 8px 20px rgba(201,164,92,.16));
-}
-
-/* ================= WALLET ================= */
-
-.walletAddress {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  margin: 12px auto;
-  padding: 10px 22px;
-  border: 1px solid rgba(201,164,92,.42);
-  border-radius: 50px;
-  background: linear-gradient(110deg, #1b1a1b, #252019);
-  color: var(--gold2);
-  font-weight: 700;
-  text-align: center;
-  overflow-wrap: anywhere;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
-}
-
-/* USER ID */
-
-#userIdBadge {
-  width: fit-content;
-  margin: 8px auto 15px;
-  padding: 5px 15px;
-  border: 1px solid rgba(201,164,92,.28);
-  border-radius: 30px;
-  background: rgba(201,164,92,.08);
-  color: var(--gold2);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-
-/* ================= MENU BUTTON ================= */
-
-.menu-btn {
-  position: fixed;
-  top: 18px;
-  right: 16px;
-  z-index: 100001;
-  width: 49px;
-  height: 49px;
-  border: 1px solid rgba(201,164,92,.55);
-  border-radius: 15px;
-  background: rgba(18,19,27,.94);
-  color: var(--gold2);
-  font-size: 25px;
-  box-shadow: 0 7px 25px rgba(0,0,0,.4);
-  backdrop-filter: blur(15px);
-  transition: .25s ease;
-}
-
-.menu-btn:hover {
-  background: var(--gold);
-  color: #111;
-  transform: translateY(-2px);
-}
-
-/* ================= NAVIGATION ================= */
-
-.my-menu {
-  display: none;
-  position: fixed;
-  top: 76px;
-  right: 15px;
-  z-index: 100000;
-  width: min(290px, calc(100vw - 30px));
-  max-height: 78vh;
-  overflow-y: auto;
-  padding: 13px;
-  border: 1px solid rgba(201,164,92,.45);
-  border-radius: 19px;
-  background: rgba(15,16,22,.97);
-  box-shadow: 0 25px 70px rgba(0,0,0,.72);
-  backdrop-filter: blur(22px);
-}
-
-.my-menu a,
-.my-menu button {
-  display: block;
-  width: 100%;
-  margin: 5px 0;
-  padding: 12px 15px;
-  border: 1px solid transparent;
-  border-radius: 11px;
-  background: transparent;
-  color: #e8e5dc;
-  font-size: 13px;
-  font-weight: 650;
-  text-align: left;
-  text-decoration: none;
-  transition: .22s ease;
-}
-
-.my-menu a:hover,
-.my-menu button:hover {
-  border-color: var(--line);
-  background: rgba(201,164,92,.11);
-  color: var(--gold2);
-  padding-left: 20px;
-}
-
-/* ================= BUTTON SYSTEM ================= */
-
-button {
-  border-radius: 12px;
-  transition: transform .22s ease, box-shadow .22s ease, background .22s ease;
-}
-
-button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-  filter: saturate(.5);
-  transform: none !important;
-}
-
-.mainBtn,
-#registerBtn,
-#withdrawIncomeBtn,
-.claimRewardBtn,
-.approveUSDTBtn,
-.mainBtn1,
-#joinLevelsBox button,
-#bfJoinBtn,
-#bfClaimBtn,
-#bfRefreshBtn,
-#claimBigCoinsBtn,
-.box button,
-.bf-pool-actions button {
-  min-height: 47px;
-  padding: 12px 20px;
-  border: 1px solid rgba(248,231,184,.65);
-  border-radius: 12px;
-  background: linear-gradient(135deg, #f1d99c 0%, #c9a45c 48%, #a67c38 100%);
-  color: #17120a;
-  font-weight: 850;
-  font-size: 13px;
-  letter-spacing: .15px;
-  box-shadow:
-    0 7px 20px rgba(201,164,92,.15),
-    inset 0 1px 0 rgba(255,255,255,.5);
-}
-
-.mainBtn:hover,
-#registerBtn:hover,
-#withdrawIncomeBtn:hover,
-.claimRewardBtn:hover,
-.approveUSDTBtn:hover,
-.mainBtn1:hover,
-#joinLevelsBox button:hover,
-#bfJoinBtn:hover,
-#bfClaimBtn:hover,
-#claimBigCoinsBtn:hover,
-.box button:hover,
-.bf-pool-actions button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 11px 28px rgba(201,164,92,.25);
-}
-
-.mainBtn {
-  display: block;
-  margin: 15px auto 25px;
-}
-
-.mainBtn1 {
-  width: 100%;
-}
-
-/* ================= REGISTER ================= */
-
-.register-card {
-  border-color: rgba(201,164,92,.28);
-  background:
-    radial-gradient(ellipse at 100% 0%, rgba(201,164,92,.09), transparent 45%),
-    linear-gradient(145deg,#171820,#101117);
-}
-
-.register-card h2 {
-  color: var(--gold2);
-}
-
-input:not([type="checkbox"]):not([type="radio"]) {
-  width: 100%;
-  min-height: 49px;
-  padding: 13px 15px;
-  border: 1px solid rgba(255,255,255,.11);
-  border-radius: 12px;
-  outline: none;
-  background: #0c0d13;
-  color: var(--white);
-  font-size: 14px;
-  transition: .25s ease;
-}
-
-input::placeholder {
-  color: #777986;
-}
-
-input:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(201,164,92,.10);
-}
-
-#ref {
-  margin: 10px 0 18px;
-}
-
-.terms-accept {
+#systemBox > div,
+#userBox > div {
+  min-width: 0 !important;
+  min-height: 76px !important;
+  padding: 11px 12px !important;
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin: 12px 0 20px;
-  color: var(--silver);
-  line-height: 1.7;
+  flex-direction: column;
+  justify-content: center;
+  background: linear-gradient(145deg, #172332, #101923) !important;
+  border: 1px solid rgba(155,177,201,.15) !important;
+  border-radius: 12px !important;
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+  overflow-wrap: anywhere;
 }
 
-.terms-accept input[type="checkbox"] {
-  flex: 0 0 19px;
-  width: 19px;
-  height: 19px;
-  margin-top: 4px;
-  accent-color: var(--gold);
+#systemBox strong,
+#userBox strong {
+  display: block !important;
+  margin-top: 4px !important;
+  color: #f5d991 !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  overflow-wrap: anywhere;
 }
 
-.terms-accept label {
-  font-size: 13px;
-}
-
-#registerBtn {
-  min-width: 150px;
-}
-
-/* ================= TERMS MODAL ================= */
-
-.terms-modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 200000;
+/* 3. USER NAME + USER ID POSITION */
+#userIdBadge {
+  display: flex !important;
   align-items: center;
   justify-content: center;
-  padding: 18px;
-  background: rgba(0,0,0,.83);
-  backdrop-filter: blur(9px);
-}
-
-.terms-content {
-  width: min(560px,100%);
-  max-height: 82vh;
-  overflow-y: auto;
-  padding: 25px;
-  border: 1px solid rgba(201,164,92,.45);
-  border-radius: 21px;
-  background: linear-gradient(145deg,#1b1c24,#101117);
-  box-shadow: 0 25px 90px rgba(0,0,0,.75);
-}
-
-.terms-content h2 {
-  color: var(--gold2);
-}
-
-.terms-text {
-  color: var(--silver);
-  line-height: 1.8;
-}
-
-.terms-content button {
-  width: 100%;
-  margin-top: 18px;
-  padding: 13px;
-  border: 0;
-  background: linear-gradient(135deg,#f1d99c,#b78c49);
-  color: #15110a;
-  font-weight: 900;
-}
-
-/* ================= PROMO IMAGES ================= */
-
-#welcomePromoBox,
-#welcomePromoBox1 {
-  max-width: 1180px;
-}
-
-#welcomePromoBox img,
-#welcomePromoBox1 img {
-  width: 100%;
-  height: auto;
-  border: 1px solid rgba(201,164,92,.22);
-  border-radius: 17px !important;
-  box-shadow: 0 14px 35px rgba(0,0,0,.38);
-}
-
-/* ================= TOP INCOME ================= */
-
-.header-income {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 13px;
-  margin: 22px 0;
-  padding: 18px;
-  border: 1px solid rgba(201,164,92,.3);
-  border-radius: 19px;
-  background:
-    radial-gradient(ellipse at 50% 0%,rgba(201,164,92,.10),transparent 70%),
-    #14151c;
-  box-shadow: var(--shadow);
-}
-
-.header-income > div {
-  min-width: 0;
-  padding: 15px;
-  border: 1px solid var(--line2);
-  border-radius: 13px;
-  background: rgba(255,255,255,.025);
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.header-income strong {
-  display: block;
-  margin-top: 7px;
-  color: var(--gold2);
-  font-family: 'Manrope',sans-serif;
-  font-size: clamp(16px,2vw,22px);
-  font-weight: 850;
+  gap: 8px;
+  width: fit-content !important;
+  max-width: 100%;
+  margin: 8px auto 12px !important;
+  padding: 8px 15px !important;
+  color: #f4dda0 !important;
+  background: linear-gradient(120deg, rgba(201,166,90,.13), rgba(16,25,35,.9)) !important;
+  border: 1px solid rgba(201,166,90,.32) !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 
-#withdrawIncomeBtn {
-  grid-column: 1/-1;
-  width: 100%;
-}
-
-/* ================= BIG COIN ================= */
-
-.big-coin-card {
-  border-color: rgba(201,164,92,.36);
-  background:
-    radial-gradient(circle at 95% 0%,rgba(201,164,92,.13),transparent 38%),
-    linear-gradient(145deg,#191a22,#0f1016);
-}
-
-.big-coin-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  margin-bottom: 24px;
-}
-
-.big-coin-label {
-  margin: 0 0 5px;
-  color: var(--gold);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 3px;
-}
-
-.big-coin-header h2 {
-  margin-bottom: 5px;
-}
-
-.big-coin-subtitle {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.big-coin-logo-box {
-  display: grid;
-  place-items: center;
-  flex: 0 0 78px;
-  width: 78px;
-  height: 78px;
-  border: 1px solid rgba(201,164,92,.5);
-  border-radius: 50%;
-  background: radial-gradient(circle,#33291b,#111);
-  box-shadow: 0 0 30px rgba(201,164,92,.12);
-}
-
-.big-coin-logo {
-  width: 70%;
-  height: 70%;
-  object-fit: contain;
-}
-
-.big-coin-grid {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 13px;
-}
-
-.big-coin-stat {
-  padding: 19px;
-  border: 1px solid var(--line2);
-  border-radius: 15px;
-  background: linear-gradient(145deg,#20212a,#12131a);
-}
-
-.big-coin-stat span {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.big-coin-stat strong {
-  display: block;
-  margin: 8px 0 0;
-  color: var(--white);
-  font-family: 'Manrope',sans-serif;
-  font-size: 26px;
-  font-weight: 900;
-  overflow-wrap: anywhere;
-}
-
-.big-coin-stat small {
-  color: var(--gold);
-  font-weight: 800;
-}
-
-.available-stat {
-  border-color: rgba(201,164,92,.4);
-  background: linear-gradient(145deg,rgba(201,164,92,.13),#15151b);
-}
-
-.available-stat strong {
-  color: var(--gold2);
-}
-
-.claim-big-coins-btn {
-  width: 100%;
-  margin-top: 17px;
-}
-
-.big-coin-status {
-  color: var(--muted);
-  font-size: 12px;
+.walletAddress {
+  display: block !important;
+  width: fit-content !important;
+  max-width: 95% !important;
+  margin: 7px auto !important;
+  padding: 7px 13px !important;
+  font-size: 11px !important;
   text-align: center;
 }
 
-.big-coin-listing {
-  margin-top: 22px;
-  padding: 20px;
-  border: 1px solid rgba(201,164,92,.4);
-  border-radius: 15px;
-  background: linear-gradient(120deg,rgba(201,164,92,.11),rgba(255,255,255,.015));
-  text-align: center;
+/* 4. COMPACT GENERAL STATISTICS */
+#dashboard .grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 9px !important;
 }
 
-.listing-badge {
-  display: inline-block;
-  padding: 5px 12px;
-  border: 1px solid var(--gold);
-  border-radius: 30px;
-  color: var(--gold2);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 1.5px;
+#dashboard .grid > div {
+  min-height: 76px !important;
+  padding: 11px !important;
+  font-size: 11px !important;
+  border-radius: 12px !important;
 }
 
-.big-coin-listing h3 {
-  margin: 12px 0 5px;
-  color: var(--gold2);
-}
-
-.big-coin-listing p,
-.big-coin-listing small {
-  color: var(--silver);
-}
-
-/* ================= DASHBOARD ================= */
-
-#dashboardSection {
-  border-color: rgba(201,164,92,.25);
-}
-
-.tabs {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-  padding: 5px;
-  border: 1px solid var(--line2);
-  border-radius: 13px;
-  background: #0b0c11;
-}
-
-.tabs .tab {
-  flex: 1;
-  min-height: 43px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.tabs .tab.active {
-  background: linear-gradient(135deg,#e8ca86,#b88e4d);
-  color: #17120a;
-  box-shadow: 0 4px 15px rgba(201,164,92,.15);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 12px;
-}
-
-.grid > div {
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--line2);
-  border-radius: 13px;
-  background: linear-gradient(145deg,#1c1d26,#13141b);
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 650;
-}
-
-.grid > div span,
-.grid > div strong {
-  display: inline-block;
-  margin-top: 8px;
-  color: var(--gold2);
-  font-family: 'Manrope',sans-serif;
-  font-size: 17px;
-  font-weight: 850;
+#dashboard .grid > div strong,
+#dashboard .grid > div span {
+  display: block !important;
+  margin-top: 5px !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
   overflow-wrap: anywhere;
 }
 
-/* ================= APPROVE ================= */
-
-#approveUSDTSection {
-  border-color: rgba(201,164,92,.22);
+/* 5. SYSTEM INFO + USER INFO COMPACT CARDS */
+#systemBox,
+#userBox {
+  align-content: start;
 }
 
+#systemBox > div,
+#userBox > div {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+#systemBox > div:hover,
+#userBox > div:hover {
+  border-color: rgba(201,166,90,.42) !important;
+  transform: translateY(-2px);
+}
+
+/* 6. REWARD CALCULATOR — SMALLER & CLEANER */
+.calculator-card {
+  max-width: 760px !important;
+  margin: 15px auto !important;
+  padding: 17px !important;
+}
+
+.calculator-card h2 {
+  font-size: 17px !important;
+  margin-bottom: 12px !important;
+}
+
+.calculator-card .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+.calculator-card label {
+  font-size: 11px !important;
+}
+
+.calculator-card input {
+  min-height: 39px !important;
+  padding: 9px 11px !important;
+  font-size: 13px !important;
+}
+
+.calculator-card #rewardResult {
+  padding: 12px;
+  background: rgba(201,166,90,.07);
+  border: 1px solid rgba(201,166,90,.22);
+  border-radius: 11px;
+  font-size: 16px !important;
+}
+
+/* 7. CENTER REGISTER + CLAIM BUTTONS INSIDE CARDS */
+.card button,
+.box button,
+.bf-pool-card button,
+.big-coin-card button,
+.leaderboard-card button {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Registration */
+.register-card {
+  text-align: center !important;
+}
+
+.register-card input {
+  text-align: left;
+}
+
+.register-card #registerBtn {
+  display: block !important;
+  width: min(100%, 260px) !important;
+  margin: 18px auto 5px !important;
+}
+
+/* Claim buttons */
+.claim-big-coins-btn,
+.claimRewardBtn,
+#withdrawIncomeBtn,
+#registerBtn,
 .approveUSDTBtn {
-  width: 100%;
+  display: block !important;
+  width: min(100%, 280px) !important;
+  min-height: 45px !important;
+  margin: 15px auto !important;
 }
 
-/* ================= JOIN LEVELS ================= */
-
-#joinLevelsSection {
-  background:
-    radial-gradient(ellipse at 50% 0%,rgba(201,164,92,.10),transparent 55%),
-    linear-gradient(145deg,#171820,#101117);
-}
-
-#joinLevelsBox {
-  grid-template-columns: repeat(2,minmax(0,1fr));
-}
-
-#joinLevelsBox button {
-  min-height: 58px;
-  width: 100%;
-  padding: 12px 8px;
-  font-size: 12px;
-  background: linear-gradient(145deg,#24232a,#15151b);
-  color: var(--gold2);
-  border: 1px solid rgba(201,164,92,.35);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
-}
-
-#joinLevelsBox button:hover {
-  background: linear-gradient(135deg,#e8ca86,#b88e4d);
-  color: #17120a;
-  border-color: var(--gold2);
-}
-
-#joinLevelsBox button.level-completed {
-  background: linear-gradient(135deg,#c9a45c,#8d682e);
-  color: #17120a;
-  border-color: #f1d99c;
-}
-
-/* ================= CLAIM ================= */
-
-#claimRewardSection button,
-.card > .claimRewardBtn {
-  width: 100%;
-}
-
-/* ================= STATUS ================= */
-
-#status {
-  min-height: 20px;
-  padding: 8px 0;
-  color: var(--silver);
-  overflow-wrap: anywhere;
-}
-
-.tx-pending {
-  color: var(--gold2);
-}
-
-.tx-success {
-  color: var(--success);
-}
-
-.tx-fail {
-  color: var(--danger);
-}
-
-/* ================= REFERRAL ================= */
-
-.box {
-  width: min(1180px,calc(100% - 36px));
-  border-color: rgba(201,164,92,.35);
-}
-
-.box h3 {
-  margin-top: 0;
-  color: var(--gold2);
-  font-family: 'Manrope',sans-serif;
-  font-size: 21px;
-}
-
-#refLink {
-  margin-bottom: 12px;
-}
-
-.box button {
-  width: 100%;
-}
-
-/* ================= BIGFUND POOL ================= */
-
-.bf-pool-card {
-  width: min(1180px,calc(100% - 36px));
-  border: 1px solid rgba(201,164,92,.42);
-  background:
-    radial-gradient(ellipse at 100% 0%,rgba(201,164,92,.14),transparent 45%),
-    radial-gradient(ellipse at 0% 100%,rgba(122,104,145,.08),transparent 42%),
-    linear-gradient(145deg,#191a22,#0e0f15);
-}
-
-.bf-pool-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-}
-
-.bf-pool-tag {
-  color: var(--gold);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 2.5px;
-}
-
-.bf-pool-header h2 {
-  margin: 7px 0 3px;
-  color: var(--gold2);
-  font-size: 26px;
-}
-
-.bf-pool-header p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.bf-pool-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 66px;
-  width: 66px;
-  height: 66px;
-  border: 1px solid rgba(201,164,92,.45);
-  border-radius: 20px;
-  background: linear-gradient(145deg,#302719,#17171c);
-  font-size: 30px;
-  box-shadow: 0 0 25px rgba(201,164,92,.13);
-}
-
-.bf-pool-highlight {
-  margin: 23px 0 16px;
-  padding: 24px;
-  border: 1px solid rgba(201,164,92,.46);
-  border-radius: 17px;
-  background:
-    radial-gradient(ellipse at 50% 0%,rgba(201,164,92,.20),transparent 75%),
-    linear-gradient(145deg,#282219,#17171b);
-  text-align: center;
-}
-
-.bf-pool-highlight > span:first-child {
-  color: var(--silver);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.bf-pool-amount {
-  margin: 10px 0 4px;
-}
-
-.bf-pool-amount strong {
-  color: var(--gold3);
-  font-family: 'Manrope',sans-serif;
-  font-size: clamp(30px,6vw,46px);
-  font-weight: 900;
-  overflow-wrap: anywhere;
-}
-
-.bf-pool-amount small {
-  color: var(--gold);
-  font-weight: 900;
-}
-
-.bf-pool-caption {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.bf-pool-stats {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 11px;
-}
-
-.bf-pool-stat {
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--line2);
-  border-radius: 13px;
-  background: linear-gradient(145deg,#20212a,#14151c);
-}
-
-.bf-pool-stat span {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 650;
-}
-
-.bf-pool-stat strong {
-  display: block;
-  margin-top: 7px;
-  color: var(--gold2);
-  font-size: 17px;
-  font-weight: 850;
-  overflow-wrap: anywhere;
-}
-
-.bf-pool-countdown,
-.bf-pool-pending {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-top: 13px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: rgba(201,164,92,.055);
-}
-
-.bf-pool-countdown span,
-.bf-pool-pending span {
-  color: var(--silver);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.bf-pool-countdown strong,
-.bf-pool-pending strong {
-  color: var(--gold2);
-  font-size: 14px;
-  font-weight: 900;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
+/* Center action areas */
 .bf-pool-actions {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 10px;
-  margin-top: 20px;
+  justify-content: center !important;
+  align-items: center !important;
 }
 
 .bf-pool-actions button {
-  min-width: 0;
-  font-size: 11px;
+  flex: 0 1 240px !important;
 }
 
-#bfRefreshBtn {
-  grid-column: 1/-1;
-  background: linear-gradient(145deg,#272831,#181920);
-  border-color: var(--line);
-  color: var(--gold2);
-}
-
-.bf-pool-status {
-  padding: 12px;
-  border-radius: 11px;
-  background: rgba(255,255,255,.025);
-  color: var(--silver);
-  font-size: 12px;
-  text-align: center;
-}
-
-.bf-pool-note {
-  margin-top: 20px;
-  padding: 18px;
-  border-left: 3px solid var(--gold);
-  border-radius: 5px 13px 13px 5px;
-  background: rgba(201,164,92,.055);
-}
-
-.bf-pool-note strong {
-  color: var(--gold2);
-}
-
-.bf-pool-note p,
-.bf-pool-note small {
-  color: var(--silver);
-  font-size: 12px;
-}
-
-/* ================= LEADERS BOARD ================= */
-
+/* 8. HIGH-END LEADERBOARD */
 .leaderboard-card {
-  width: min(1180px,calc(100% - 36px));
-  padding: 25px;
-  border: 1px solid rgba(201,164,92,.45);
+  position: relative !important;
+  width: min(calc(100% - 36px), 1220px) !important;
+  margin: 18px auto !important;
+  padding: 22px !important;
+  overflow: hidden !important;
   background:
-    radial-gradient(ellipse at 50% 0%,rgba(201,164,92,.15),transparent 52%),
-    radial-gradient(ellipse at 100% 100%,rgba(113,91,133,.08),transparent 45%),
-    linear-gradient(145deg,#1a1a22,#0d0e14);
+    radial-gradient(ellipse at 50% 0%, rgba(201,166,90,.10), transparent 48%),
+    linear-gradient(145deg, #172332, #0b121c) !important;
+  border: 1px solid rgba(201,166,90,.28) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 55px rgba(0,0,0,.32) !important;
 }
 
 .leader-header {
-  margin-bottom: 22px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px !important;
 }
 
 .leader-header h2 {
-  margin: 0;
-  color: var(--gold2);
-  font-size: clamp(19px,3vw,27px);
+  margin: 0 !important;
+  color: #f4dda0 !important;
+  font-size: 19px !important;
   letter-spacing: -.4px;
 }
 
 .leader-subtitle {
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  font-size: 11px !important;
+  letter-spacing: .04em;
 }
 
-/* Leaderboard scroll container */
 #leaderboard {
-  display: block;
-  width: 100%;
-  height: 300px;
-  max-height: 300px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 3px 5px 3px 0;
-  touch-action: pan-y;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: var(--gold-dark) #171820;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
 }
 
-#leaderboard::-webkit-scrollbar {
-  width: 5px;
-}
-
-#leaderboard::-webkit-scrollbar-track {
-  background: #171820;
-  border-radius: 10px;
-}
-
-#leaderboard::-webkit-scrollbar-thumb {
-  background: linear-gradient(var(--gold2),var(--gold-dark));
-  border-radius: 10px;
-}
-
-/* Each leader */
-.leader-item {
+/* Each leaderboard user row */
+#leaderboard > div {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 13px;
+  justify-content: space-between;
+  gap: 12px;
   min-width: 0;
-  margin: 9px 0;
-  padding: 14px 13px;
-  border: 1px solid rgba(255,255,255,.065);
-  border-radius: 14px;
-  background: linear-gradient(105deg,#20212a,#15161d);
-  transition: .25s ease;
-  animation: leaderEnter .35s ease both;
+  min-height: 65px;
+  padding: 13px 15px !important;
+  color: #f5f7fa !important;
+  background: linear-gradient(110deg, #1a2939, #101923) !important;
+  border: 1px solid rgba(201,166,90,.17) !important;
+  border-radius: 13px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+  font-size: 12px !important;
+  transition: transform .2s ease, border-color .2s ease;
 }
 
-@keyframes leaderEnter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.leader-item:hover {
+#leaderboard > div:hover {
   transform: translateY(-2px);
-  border-color: rgba(201,164,92,.5);
-  box-shadow: 0 9px 24px rgba(0,0,0,.3);
+  border-color: rgba(201,166,90,.48) !important;
+  background: linear-gradient(110deg, #203247, #121d29) !important;
 }
 
-.leader-rank {
-  display: grid;
-  place-items: center;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  border: 1px solid rgba(201,164,92,.27);
-  border-radius: 12px;
-  background: #292a32;
-  color: var(--gold2);
-  font-size: 16px;
-  font-weight: 900;
+#leaderboard > div strong,
+#leaderboard > div b {
+  color: #f4dda0 !important;
+  font-weight: 800 !important;
 }
 
-.leader-center {
-  flex: 1;
-  min-width: 0;
-}
-
-.leader-name {
-  color: var(--white);
-  font-size: 13px;
-  font-weight: 850;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.leader-wallet {
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: .25px;
-  overflow-wrap: anywhere;
-}
-
-.leader-right {
-  flex: 0 0 auto;
-  max-width: 42%;
-  text-align: right;
-}
-
-.leader-usdt {
-  color: var(--gold2);
-  font-family: 'Manrope',sans-serif;
-  font-size: 13px;
-  font-weight: 900;
-  overflow-wrap: anywhere;
-}
-
-/* First place */
-.leader-item.gold {
-  border-color: rgba(232,202,134,.65);
-  background:
-    linear-gradient(105deg,rgba(201,164,92,.20),rgba(255,255,255,.025)),
-    #1a1918;
-  box-shadow: inset 3px 0 0 #e8ca86, 0 8px 24px rgba(201,164,92,.08);
-}
-
-.leader-item.gold .leader-rank {
-  border-color: #f2d99b;
-  background: linear-gradient(145deg,#fff0bd,#c69b4e);
-  color: #2a1d0a;
-  box-shadow: 0 0 20px rgba(232,202,134,.22);
-}
-
-/* Second place */
-.leader-item.silver {
-  border-color: rgba(202,209,220,.36);
-  background: linear-gradient(105deg,rgba(192,199,212,.10),#171820);
-}
-
-.leader-item.silver .leader-rank {
-  border-color: #bfc7d2;
-  background: linear-gradient(145deg,#eef1f5,#8d99a8);
-  color: #171a20;
-}
-
-/* Third place */
-.leader-item.bronze {
-  border-color: rgba(190,126,83,.4);
-  background: linear-gradient(105deg,rgba(190,126,83,.12),#171820);
-}
-
-.leader-item.bronze .leader-rank {
-  border-color: #d49a70;
-  background: linear-gradient(145deg,#e9bd98,#a46a45);
-  color: #24150d;
-}
-
-.leader-loading,
-.leader-empty {
-  display: grid;
-  place-items: center;
-  min-height: 150px;
-  padding: 20px;
-  border: 1px dashed rgba(201,164,92,.25);
-  border-radius: 15px;
-  color: var(--gold2);
-  font-size: 13px;
+.leader-loading {
+  grid-column: 1 / -1;
+  padding: 22px !important;
+  color: #c6d0dc !important;
+  background: rgba(255,255,255,.025) !important;
+  border: 1px solid rgba(201,166,90,.18) !important;
+  border-radius: 13px !important;
   text-align: center;
 }
 
-/* ================= REWARD CALCULATOR ================= */
-
-.calculator-card {
-  border-color: rgba(201,164,92,.25);
+/* 9. LEVEL BUTTONS — COMPACT BUSINESS GRID */
+#joinLevelsBox {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 9px !important;
 }
 
-.calculator-card label {
-  color: var(--silver);
-  font-size: 12px;
-  font-weight: 700;
+#joinLevelsBox button {
+  min-width: 0 !important;
+  min-height: 51px !important;
+  padding: 9px 5px !important;
+  font-size: 12px !important;
+  border-radius: 11px !important;
 }
 
-#rewardResult {
-  margin-top: 18px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: rgba(201,164,92,.07);
-  color: var(--gold2);
-  font-size: 14px;
-  font-weight: 800;
+/* 10. BIG COIN CARD COMPACT */
+.big-coin-card {
+  padding: 19px !important;
 }
 
-/* ================= DISTRIBUTION IMAGES ================= */
-
-.bf-fund-section {
-  width: min(1180px,calc(100% - 36px));
-  margin: 22px auto;
+.big-coin-grid {
+  gap: 10px !important;
+  margin: 15px 0 !important;
 }
 
-.bf-fund-image-box {
-  overflow: hidden;
-  padding: 9px;
-  border: 1px solid rgba(201,164,92,.25);
-  border-radius: 17px;
-  background: #13141b;
-  box-shadow: var(--shadow);
+.big-coin-stat {
+  padding: 13px !important;
+  min-height: 85px;
 }
 
-.bf-fund-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 10px;
+.big-coin-stat span {
+  font-size: 11px !important;
 }
 
-/* ================= ROADMAP ================= */
-
-#roadmap {
-  width: min(1180px,calc(100% - 36px));
-  border-color: rgba(201,164,92,.25);
+.big-coin-stat strong {
+  font-size: 24px !important;
 }
 
-#roadmap h2 {
-  color: var(--gold2);
+/* 11. REFERRAL CARD */
+#referralSection {
+  text-align: center !important;
 }
 
-.roadmap-item {
-  position: relative;
-  margin: 11px 0;
-  padding: 15px 17px;
-  border: 1px solid var(--line2);
-  border-radius: 12px;
-  background: linear-gradient(100deg,#20212a,#14151b);
-  color: var(--silver);
-  font-size: 12px;
+#referralSection button {
+  min-width: 150px;
+  margin: 7px auto !important;
 }
 
-.roadmap-item strong {
-  color: var(--gold2);
-}
-
-/* ================= FAQ ================= */
-
-.faq-section {
-  width: min(1180px,calc(100% - 36px));
-  border-color: rgba(201,164,92,.24);
-}
-
-.faq-container {
-  width: 100%;
-}
-
-.faq-title {
-  margin-bottom: 6px;
-  color: var(--gold2);
+#refLink {
   text-align: center;
+  font-size: 12px !important;
 }
 
-.faq-subtitle {
-  margin-bottom: 24px;
-  color: var(--muted);
-  font-size: 12px;
-  text-align: center;
-}
-
-.faq-box details {
-  margin: 10px 0;
-  padding: 15px 17px;
-  border: 1px solid var(--line2);
-  border-radius: 12px;
-  background: linear-gradient(105deg,#1d1e27,#14151b);
-  transition: .25s ease;
-}
-
-.faq-box details[open] {
-  border-color: rgba(201,164,92,.4);
-  background: linear-gradient(105deg,rgba(201,164,92,.08),#14151b);
-}
-
-.faq-box summary {
-  position: relative;
-  padding-right: 20px;
-  color: var(--white);
-  font-size: 13px;
-  font-weight: 750;
-  cursor: pointer;
-}
-
-.faq-box summary::marker {
-  color: var(--gold);
-}
-
-.faq-box details p {
-  margin-bottom: 0;
-  color: var(--silver);
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-/* ================= RESPONSIVE TABLET ================= */
-
-@media (min-width: 768px) {
-  .container {
-    width: min(1180px,calc(100% - 60px));
-  }
-
-  .header-income {
-    grid-template-columns: repeat(3,minmax(0,1fr));
-  }
-
-  #withdrawIncomeBtn {
-    grid-column: 1/-1;
-  }
-
-  #joinLevelsBox {
-    grid-template-columns: repeat(5,minmax(0,1fr));
-  }
-
-  .grid {
-    grid-template-columns: repeat(3,minmax(0,1fr));
-  }
-
-  .bf-pool-stats {
-    grid-template-columns: repeat(3,minmax(0,1fr));
-  }
-
-  .big-coin-grid {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
-}
-
-/* ================= RESPONSIVE DESKTOP ================= */
-
-@media (min-width: 1100px) {
-  .container {
-    width: min(1180px,calc(100% - 80px));
-  }
-
-  .card,
-  .leaderboard-card,
-  .bf-pool-card,
-  .box,
-  .faq-section,
-  #roadmap {
-    padding: 30px;
-  }
-
-  #joinLevelsBox {
-    grid-template-columns: repeat(5,minmax(0,1fr));
-  }
-
-  .grid {
-    grid-template-columns: repeat(4,minmax(0,1fr));
-  }
-
-  .bf-pool-stats {
-    grid-template-columns: repeat(3,minmax(0,1fr));
-  }
-}
-
-/* ================= MOBILE ================= */
-
-@media (max-width: 600px) {
-
-  body {
-    font-size: 13px;
-  }
-
-  .container {
-    width: calc(100% - 26px);
-  }
-
-  .card,
-  .leaderboard-card,
-  .bf-pool-card,
-  .box,
-  .faq-section,
-  #roadmap,
-  .calculator-card {
-    width: calc(100% - 26px);
-    margin: 15px auto;
-    padding: 17px;
-    border-radius: 17px;
-  }
-
-  .bigfund-logo {
-    width: min(245px,76%);
-    margin-top: 17px;
-  }
-
-  .menu-btn {
-    top: 12px;
-    right: 12px;
-    width: 43px;
-    height: 43px;
-    border-radius: 13px;
-    font-size: 22px;
-  }
-
-  .my-menu {
-    top: 64px;
-    right: 10px;
-  }
-
-  h2 {
-    font-size: 21px;
-    margin-bottom: 17px;
-  }
-
-  .header-income {
-    grid-template-columns: 1fr;
-    gap: 9px;
-    padding: 12px;
-  }
-
-  .header-income > div {
-    padding: 13px;
-    font-size: 11px;
-  }
-
-  .header-income strong {
-    font-size: 19px;
-  }
-
-  #withdrawIncomeBtn {
-    grid-column: auto;
-  }
-
-  .big-coin-header {
-    align-items: center;
-  }
-
-  .big-coin-header h2 {
-    font-size: 19px;
-  }
-
-  .big-coin-logo-box {
-    width: 59px;
-    height: 59px;
-    flex-basis: 59px;
-  }
-
-  .big-coin-grid {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 9px;
-  }
-
-  .big-coin-stat {
-    padding: 13px;
-  }
-
-  .big-coin-stat strong {
-    font-size: 21px;
-  }
-
-  .grid {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 9px;
-  }
-
-  .grid > div {
-    padding: 12px;
-    font-size: 10px;
-  }
-
-  .grid > div span,
-  .grid > div strong {
-    font-size: 15px;
-  }
-
-  #joinLevelsBox {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
-
-  #joinLevelsBox button {
-    min-height: 51px;
-    font-size: 11px;
-  }
-
-  .bf-pool-header h2 {
-    font-size: 22px;
-  }
-
-  .bf-pool-icon {
-    width: 55px;
-    height: 55px;
-    flex-basis: 55px;
-    font-size: 25px;
-  }
-
-  .bf-pool-highlight {
-    padding: 19px 12px;
-  }
-
-  .bf-pool-stats {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 9px;
-  }
-
-  .bf-pool-stat {
-    padding: 12px;
-  }
-
-  .bf-pool-stat strong {
-    font-size: 14px;
-  }
-
-  .bf-pool-countdown,
-  .bf-pool-pending {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 5px;
-    padding: 13px;
-  }
-
-  .bf-pool-countdown strong,
-  .bf-pool-pending strong {
-    text-align: left;
-  }
-
-  .bf-pool-actions {
-    grid-template-columns: 1fr;
-  }
-
-  #bfRefreshBtn {
-    grid-column: auto;
-  }
-
-  .leaderboard-card {
-    padding: 16px;
-  }
-
-  .leader-header h2 {
-    font-size: 19px;
+/* 12. TABLET */
+@media (max-width: 900px) {
+  #systemBox,
+  #userBox,
+  #dashboard .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 
   #leaderboard {
-    height: 290px;
-    max-height: 290px;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 
-  .leader-item {
-    gap: 9px;
-    padding: 12px 9px;
-  }
-
-  .leader-rank {
-    flex-basis: 35px;
-    width: 35px;
-    height: 35px;
-    font-size: 14px;
-  }
-
-  .leader-name {
-    font-size: 12px;
-  }
-
-  .leader-usdt {
-    font-size: 11px;
-  }
-
-  .leader-wallet {
-    font-size: 9px;
-  }
-
-  .roadmap-item {
-    padding: 13px;
-    font-size: 11px;
-  }
-
-  .terms-content {
-    padding: 19px;
+  #joinLevelsBox {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 }
 
-/* ================= SMALL PHONES ================= */
-
-@media (max-width: 360px) {
-
-  .container {
-    width: calc(100% - 20px);
+/* 13. MOBILE */
+@media (max-width: 600px) {
+  #dashboard {
+    width: calc(100% - 20px) !important;
+    margin: 10px auto !important;
   }
 
-  .card,
-  .leaderboard-card,
-  .bf-pool-card,
-  .box,
-  .faq-section,
-  #roadmap {
-    width: calc(100% - 20px);
-    padding: 13px;
+  #dashboard .card,
+  #dashboard .box {
+    padding: 13px !important;
+    margin: 10px auto !important;
   }
 
-  .grid {
-    gap: 7px;
+  #systemBox,
+  #userBox,
+  #dashboard .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
   }
 
-  .grid > div {
-    padding: 10px;
+  #systemBox > div,
+  #userBox > div,
+  #dashboard .grid > div {
+    min-height: 68px !important;
+    padding: 9px !important;
+    font-size: 10px !important;
+  }
+
+  #systemBox strong,
+  #userBox strong,
+  #dashboard .grid > div strong,
+  #dashboard .grid > div span {
+    font-size: 13px !important;
+  }
+
+  #leaderboard {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  .leaderboard-card {
+    width: calc(100% - 20px) !important;
+    padding: 15px !important;
+  }
+
+  #leaderboard > div {
+    min-height: 58px;
+    padding: 11px !important;
+    font-size: 11px !important;
+  }
+
+  #joinLevelsBox {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .calculator-card {
+    padding: 13px !important;
+  }
+
+  .calculator-card .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 
   .big-coin-stat strong {
-    font-size: 18px;
+    font-size: 21px !important;
   }
 
-  .leader-item {
-    gap: 7px;
-  }
-
-  .leader-right {
-    max-width: 40%;
-  }
-}
-
-/* ================= ACCESSIBILITY ================= */
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
+  .claim-big-coins-btn,
+  .claimRewardBtn,
+  #withdrawIncomeBtn,
+  #registerBtn,
+  .approveUSDTBtn {
+    width: min(100%, 260px) !important;
   }
 }
 
+/* 14. VERY SMALL SCREENS */
+@media (max-width: 360px) {
+  #systemBox,
+  #userBox,
+  #dashboard .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 
+  #leaderboard {
+    grid-template-columns: 1fr !important;
+  }
 
+  .calculator-card .grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* 15. KEEP CONNECT WALLET HIDDEN */
 .mainBtn {
-    display: none !important;
+  display: none !important;
 }
