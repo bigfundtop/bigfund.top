@@ -1049,6 +1049,579 @@ input:focus {
   animation: leaderEnter .35s ease both;
 }
 
-.mainBtn {
-    display: none !important;
+@keyframes leaderEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.leader-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(201,164,92,.5);
+  box-shadow: 0 9px 24px rgba(0,0,0,.3);
+}
+
+.leader-rank {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(201,164,92,.27);
+  border-radius: 12px;
+  background: #292a32;
+  color: var(--gold2);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.leader-center {
+  flex: 1;
+  min-width: 0;
+}
+
+.leader-name {
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 850;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leader-wallet {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .25px;
+  overflow-wrap: anywhere;
+}
+
+.leader-right {
+  flex: 0 0 auto;
+  max-width: 42%;
+  text-align: right;
+}
+
+.leader-usdt {
+  color: var(--gold2);
+  font-family: 'Manrope',sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+/* First place */
+.leader-item.gold {
+  border-color: rgba(232,202,134,.65);
+  background:
+    linear-gradient(105deg,rgba(201,164,92,.20),rgba(255,255,255,.025)),
+    #1a1918;
+  box-shadow: inset 3px 0 0 #e8ca86, 0 8px 24px rgba(201,164,92,.08);
+}
+
+.leader-item.gold .leader-rank {
+  border-color: #f2d99b;
+  background: linear-gradient(145deg,#fff0bd,#c69b4e);
+  color: #2a1d0a;
+  box-shadow: 0 0 20px rgba(232,202,134,.22);
+}
+
+/* Second place */
+.leader-item.silver {
+  border-color: rgba(202,209,220,.36);
+  background: linear-gradient(105deg,rgba(192,199,212,.10),#171820);
+}
+
+.leader-item.silver .leader-rank {
+  border-color: #bfc7d2;
+  background: linear-gradient(145deg,#eef1f5,#8d99a8);
+  color: #171a20;
+}
+
+/* Third place */
+.leader-item.bronze {
+  border-color: rgba(190,126,83,.4);
+  background: linear-gradient(105deg,rgba(190,126,83,.12),#171820);
+}
+
+.leader-item.bronze .leader-rank {
+  border-color: #d49a70;
+  background: linear-gradient(145deg,#e9bd98,#a46a45);
+  color: #24150d;
+}
+
+.leader-loading,
+.leader-empty {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  padding: 20px;
+  border: 1px dashed rgba(201,164,92,.25);
+  border-radius: 15px;
+  color: var(--gold2);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ================= REWARD CALCULATOR ================= */
+
+.calculator-card {
+  border-color: rgba(201,164,92,.25);
+}
+
+.calculator-card label {
+  color: var(--silver);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#rewardResult {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(201,164,92,.07);
+  color: var(--gold2);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* ================= DISTRIBUTION IMAGES ================= */
+
+.bf-fund-section {
+  width: min(1180px,calc(100% - 36px));
+  margin: 22px auto;
+}
+
+.bf-fund-image-box {
+  overflow: hidden;
+  padding: 9px;
+  border: 1px solid rgba(201,164,92,.25);
+  border-radius: 17px;
+  background: #13141b;
+  box-shadow: var(--shadow);
+}
+
+.bf-fund-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+/* ================= ROADMAP ================= */
+
+#roadmap {
+  width: min(1180px,calc(100% - 36px));
+  border-color: rgba(201,164,92,.25);
+}
+
+#roadmap h2 {
+  color: var(--gold2);
+}
+
+.roadmap-item {
+  position: relative;
+  margin: 11px 0;
+  padding: 15px 17px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: linear-gradient(100deg,#20212a,#14151b);
+  color: var(--silver);
+  font-size: 12px;
+}
+
+.roadmap-item strong {
+  color: var(--gold2);
+}
+
+/* ================= FAQ ================= */
+
+.faq-section {
+  width: min(1180px,calc(100% - 36px));
+  border-color: rgba(201,164,92,.24);
+}
+
+.faq-container {
+  width: 100%;
+}
+
+.faq-title {
+  margin-bottom: 6px;
+  color: var(--gold2);
+  text-align: center;
+}
+
+.faq-subtitle {
+  margin-bottom: 24px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.faq-box details {
+  margin: 10px 0;
+  padding: 15px 17px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: linear-gradient(105deg,#1d1e27,#14151b);
+  transition: .25s ease;
+}
+
+.faq-box details[open] {
+  border-color: rgba(201,164,92,.4);
+  background: linear-gradient(105deg,rgba(201,164,92,.08),#14151b);
+}
+
+.faq-box summary {
+  position: relative;
+  padding-right: 20px;
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.faq-box summary::marker {
+  color: var(--gold);
+}
+
+.faq-box details p {
+  margin-bottom: 0;
+  color: var(--silver);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* ================= RESPONSIVE TABLET ================= */
+
+@media (min-width: 768px) {
+  .container {
+    width: min(1180px,calc(100% - 60px));
+  }
+
+  .header-income {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+
+  #withdrawIncomeBtn {
+    grid-column: 1/-1;
+  }
+
+  #joinLevelsBox {
+    grid-template-columns: repeat(5,minmax(0,1fr));
+  }
+
+  .grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+
+  .bf-pool-stats {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+
+  .big-coin-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+/* ================= RESPONSIVE DESKTOP ================= */
+
+@media (min-width: 1100px) {
+  .container {
+    width: min(1180px,calc(100% - 80px));
+  }
+
+  .card,
+  .leaderboard-card,
+  .bf-pool-card,
+  .box,
+  .faq-section,
+  #roadmap {
+    padding: 30px;
+  }
+
+  #joinLevelsBox {
+    grid-template-columns: repeat(5,minmax(0,1fr));
+  }
+
+  .grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+
+  .bf-pool-stats {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+}
+
+/* ================= MOBILE ================= */
+
+@media (max-width: 600px) {
+
+  body {
+    font-size: 13px;
+  }
+
+  .container {
+    width: calc(100% - 26px);
+  }
+
+  .card,
+  .leaderboard-card,
+  .bf-pool-card,
+  .box,
+  .faq-section,
+  #roadmap,
+  .calculator-card {
+    width: calc(100% - 26px);
+    margin: 15px auto;
+    padding: 17px;
+    border-radius: 17px;
+  }
+
+  .bigfund-logo {
+    width: min(245px,76%);
+    margin-top: 17px;
+  }
+
+  .menu-btn {
+    top: 12px;
+    right: 12px;
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    font-size: 22px;
+  }
+
+  .my-menu {
+    top: 64px;
+    right: 10px;
+  }
+
+  h2 {
+    font-size: 21px;
+    margin-bottom: 17px;
+  }
+
+  .header-income {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    padding: 12px;
+  }
+
+  .header-income > div {
+    padding: 13px;
+    font-size: 11px;
+  }
+
+  .header-income strong {
+    font-size: 19px;
+  }
+
+  #withdrawIncomeBtn {
+    grid-column: auto;
+  }
+
+  .big-coin-header {
+    align-items: center;
+  }
+
+  .big-coin-header h2 {
+    font-size: 19px;
+  }
+
+  .big-coin-logo-box {
+    width: 59px;
+    height: 59px;
+    flex-basis: 59px;
+  }
+
+  .big-coin-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 9px;
+  }
+
+  .big-coin-stat {
+    padding: 13px;
+  }
+
+  .big-coin-stat strong {
+    font-size: 21px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 9px;
+  }
+
+  .grid > div {
+    padding: 12px;
+    font-size: 10px;
+  }
+
+  .grid > div span,
+  .grid > div strong {
+    font-size: 15px;
+  }
+
+  #joinLevelsBox {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  #joinLevelsBox button {
+    min-height: 51px;
+    font-size: 11px;
+  }
+
+  .bf-pool-header h2 {
+    font-size: 22px;
+  }
+
+  .bf-pool-icon {
+    width: 55px;
+    height: 55px;
+    flex-basis: 55px;
+    font-size: 25px;
+  }
+
+  .bf-pool-highlight {
+    padding: 19px 12px;
+  }
+
+  .bf-pool-stats {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 9px;
+  }
+
+  .bf-pool-stat {
+    padding: 12px;
+  }
+
+  .bf-pool-stat strong {
+    font-size: 14px;
+  }
+
+  .bf-pool-countdown,
+  .bf-pool-pending {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+    padding: 13px;
+  }
+
+  .bf-pool-countdown strong,
+  .bf-pool-pending strong {
+    text-align: left;
+  }
+
+  .bf-pool-actions {
+    grid-template-columns: 1fr;
+  }
+
+  #bfRefreshBtn {
+    grid-column: auto;
+  }
+
+  .leaderboard-card {
+    padding: 16px;
+  }
+
+  .leader-header h2 {
+    font-size: 19px;
+  }
+
+  #leaderboard {
+    height: 290px;
+    max-height: 290px;
+  }
+
+  .leader-item {
+    gap: 9px;
+    padding: 12px 9px;
+  }
+
+  .leader-rank {
+    flex-basis: 35px;
+    width: 35px;
+    height: 35px;
+    font-size: 14px;
+  }
+
+  .leader-name {
+    font-size: 12px;
+  }
+
+  .leader-usdt {
+    font-size: 11px;
+  }
+
+  .leader-wallet {
+    font-size: 9px;
+  }
+
+  .roadmap-item {
+    padding: 13px;
+    font-size: 11px;
+  }
+
+  .terms-content {
+    padding: 19px;
+  }
+}
+
+/* ================= SMALL PHONES ================= */
+
+@media (max-width: 360px) {
+
+  .container {
+    width: calc(100% - 20px);
+  }
+
+  .card,
+  .leaderboard-card,
+  .bf-pool-card,
+  .box,
+  .faq-section,
+  #roadmap {
+    width: calc(100% - 20px);
+    padding: 13px;
+  }
+
+  .grid {
+    gap: 7px;
+  }
+
+  .grid > div {
+    padding: 10px;
+  }
+
+  .big-coin-stat strong {
+    font-size: 18px;
+  }
+
+  .leader-item {
+    gap: 7px;
+  }
+
+  .leader-right {
+    max-width: 40%;
+  }
+}
+
+/* ================= ACCESSIBILITY ================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
 }
