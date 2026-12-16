@@ -1049,4 +1049,6 @@ input:focus {
   animation: leaderEnter .35s ease both;
 }
 
-@keyf
+.mainBtn {
+    display: none !important;
+}
