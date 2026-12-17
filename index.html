@@ -214,12 +214,157 @@ Connect Wallet
         Connect your wallet to view your BIG coin rewards.
     </p>
 
-       <div class="big-coin-listing">
-        <span class="listing-badge">COMING SOON</span>
-        <h3>BIG Coin Listing Price: $1</h3>
-        <p>Only Limited Users Will Get BIG Coins</p>
-        <small>Claim your eligible BIG Coins before the opportunity closes.</small>
+       
+<!-- =============== BIGFUND DEX =============== -->
+
+<section id="bfDex" class="bf-dex">
+
+  <div class="bf-dex-top">
+    <div>
+      <small>BIGFUND EXCHANGE</small>
+      <h2>BIG / USDT</h2>
+      <p>Live price: <b id="bfPrice">$--</b></p>
     </div>
+    <div class="bf-wallet-status">
+      Wallet: <b id="bfWallet">Not Connected</b>
+    </div>
+  </div>
+
+  <div class="bf-dex-layout">
+
+    <!-- LEFT SIDE -->
+    <div class="bf-trades">
+
+      <!-- BUY -->
+      <div class="bf-panel">
+        <h3>Buy BIG</h3>
+
+        <div class="bf-balance">
+          Available USDT
+          <b id="bfBuyBalance">-- USDT</b>
+        </div>
+
+        <label>Pay USDT</label>
+        <input id="bfBuyAmount" type="number"
+               min="1" step="0.000001"
+               placeholder="Enter USDT amount">
+
+        <div class="bf-info">
+          <span>Buy Tax</span><b>0.5%</b>
+        </div>
+        <div class="bf-info">
+          <span>You Receive (After Tax)</span>
+          <b id="bfBuyReceive">0 BIG</b>
+        </div>
+
+        <button id="bfApproveUSDT" hidden>Approve USDT</button>
+        <button id="bfBuyButton" class="bf-buy" disabled>Buy BIG</button>
+      </div>
+
+      <!-- NORMAL SELL -->
+      <div class="bf-panel">
+        <h3>Sell BIG</h3>
+
+        <div class="bf-balance">
+          Available BIG
+          <b id="bfSellBalance">-- BIG</b>
+        </div>
+
+        <div class="bf-info">
+          <span>Purchased BIG Remaining</span>
+          <b id="bfRemaining">-- BIG</b>
+        </div>
+
+        <label>Sell BIG</label>
+        <input id="bfSellAmount" type="number"
+               min="0" step="any"
+               placeholder="Enter BIG amount">
+
+        <div class="bf-info">
+          <span>Normal Sell Tax</span><b>0.5%</b>
+        </div>
+        <div class="bf-info">
+          <span>You Receive (After Tax)</span>
+          <b id="bfSellReceive">0 USDT</b>
+        </div>
+
+        <button id="bfApproveBIG" hidden>Approve BIG</button>
+        <button id="bfSellButton" class="bf-sell" disabled>Sell BIG</button>
+      </div>
+
+      <!-- DAILY SELL -->
+      <div class="bf-panel">
+        <h3>Daily 1% Sell</h3>
+
+        <div class="bf-balance">
+          Available BIG
+          <b id="bfDailyBalance">-- BIG</b>
+        </div>
+
+        <div class="bf-info">
+          <span>BIG to Sell</span>
+          <b id="bfDailyAmount">-- BIG</b>
+        </div>
+        <div class="bf-info">
+          <span>Daily Sell Tax</span>
+          <b id="bfDailyTax">--%</b>
+        </div>
+        <div class="bf-info">
+          <span>You Receive (After Tax)</span>
+          <b id="bfDailyReceive">-- USDT</b>
+        </div>
+        <div class="bf-info">
+          <span>Next Sell</span>
+          <b id="bfCooldown">--</b>
+        </div>
+
+        <button id="bfApproveDaily" hidden>Approve BIG</button>
+        <button id="bfDailySell" class="bf-daily" disabled>
+          Sell Daily 1%
+        </button>
+      </div>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="bf-panel bf-liquidity">
+      <h3>DEX Liquidity</h3>
+
+      <div class="bf-liq-item">
+        <span>BIG Liquidity</span>
+        <b id="bfBigLiquidity">-- BIG</b>
+      </div>
+
+      <div class="bf-liq-item">
+        <span>USDT Liquidity</span>
+        <b id="bfUsdtLiquidity">-- USDT</b>
+      </div>
+
+      <div class="bf-liq-item">
+        <span>BIG Price</span>
+        <b id="bfLiquidityPrice">-- USDT</b>
+      </div>
+
+      <div class="bf-liq-item">
+        <span>Daily Sell Limit</span>
+        <b id="bfDailyLimit">-- USDT</b>
+      </div>
+
+      <div class="bf-liq-item">
+        <span>DEX Status</span>
+        <b id="bfDexStatus">--</b>
+      </div>
+
+      <hr>
+      <p id="bfDexMessage">Connect your wallet to start.</p>
+      <a id="bfDexTxLink" target="_blank" hidden>
+        View Transaction
+      </a>
+    </div>
+
+  </div>
+</section>
+  
 
      
 <div style="margin-top:12px;text-align:left;font-size:11px;">
