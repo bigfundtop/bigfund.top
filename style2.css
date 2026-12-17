@@ -1533,3 +1533,56 @@ input:focus,select:focus,textarea:focus {
     padding: 13px;
   }
 }
+
+
+
+
+
+
+/* ========== TWO COLUMN ALIGNMENT ONLY ========== */
+
+.bf-dex-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.bf-trades {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* Daily + Sell left, Liquidity right */
+
+.bf-dex-layout > :first-child {
+  grid-column: 1;
+}
+
+.bf-dex-layout > :last-child {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+/* Keep two columns on mobile */
+
+@media(max-width:850px) {
+  .bf-dex-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .bf-trades {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .bf-liquidity {
+    position: static;
+  }
+}
+
+@media(max-width:520px) {
+  .bf-trades {
+    grid-template-columns: 1fr 1fr;
+  }
+}
