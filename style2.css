@@ -1541,48 +1541,51 @@ input:focus,select:focus,textarea:focus {
 
 /* ========== TWO COLUMN ALIGNMENT ONLY ========== */
 
+
+/* ===== BIGFUND TWO COLUMN LAYOUT ===== */
+
 .bf-dex-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   align-items: start;
 }
 
+/* Remove trades wrapper from grid layout */
 .bf-trades {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  display: contents;
 }
 
-/* Daily + Sell left, Liquidity right */
-
-.bf-dex-layout > :first-child {
+/* Row 1 */
+.bf-trades > .bf-panel:nth-child(1) {
   grid-column: 1;
+  grid-row: 1;
 }
 
-.bf-dex-layout > :last-child {
+.bf-trades > .bf-panel:nth-child(2) {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1;
 }
 
-/* Keep two columns on mobile */
+/* Row 2 */
+.bf-trades > .bf-panel:nth-child(3) {
+  grid-column: 1;
+  grid-row: 2;
+}
 
+.bf-liquidity {
+  grid-column: 2;
+  grid-row: 2;
+  position: static;
+}
+
+/* Keep same layout on mobile */
 @media(max-width:850px) {
   .bf-dex-layout {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .bf-trades {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .bf-liquidity {
-    position: static;
-  }
-}
-
-@media(max-width:520px) {
-  .bf-trades {
-    grid-template-columns: 1fr 1fr;
+    display: contents;
   }
 }
