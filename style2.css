@@ -1290,3 +1290,81 @@ input:focus,select:focus,textarea:focus {
         font-size: 14px !important;
     }
 }
+
+
+
+/* BIGFUND HEADER FINAL FIX */
+
+.bigfund-logo {
+    display: block !important;
+    margin: 25px auto 0 !important;
+    width: 155px !important;
+    max-height: 65px !important;
+}
+
+/* Remove profile background and borders */
+
+.user-profile-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 5px !important;
+
+    margin: 0 auto 15px !important;
+    padding: 4px 12px !important;
+
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Wallet */
+
+.user-profile-row .walletAddress {
+    flex: 1;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 4px 0 !important;
+
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+
+    color: #f4dda0 !important;
+    font-size: 12px !important;
+}
+
+/* User ID */
+
+.user-profile-row #userIdBadge {
+    margin: 0 !important;
+    padding: 5px 8px !important;
+    font-size: 11px !important;
+}
+
+/* Remove thin separator line */
+
+.user-profile-row::before,
+.user-profile-row::after {
+    display: none !important;
+}
+
+.user-profile-row {
+    border-top: none !important;
+    border-bottom: none !important;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .bigfund-logo {
+        margin-top: 25px !important;
+        margin-bottom: 0 !important;
+    }
+
+    .user-profile-row {
+        gap: 5px !important;
+        padding: 3px 10px !important;
+        margin-bottom: 12px !important;
+    }
+}
