@@ -1278,3 +1278,18 @@ input:focus,select:focus,textarea:focus {
 
 
 
+
+
+/* Center Weekly & Monthly Royalty Buttons */
+#claimRewardSection button {
+    display: block !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+/* Center Copy Link Button */
+#referralSection button {
+    display: block !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
