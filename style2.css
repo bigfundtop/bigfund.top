@@ -1270,3 +1270,8 @@ input:focus,select:focus,textarea:focus {
     display: block !important;
     margin: 0 auto !important;
 }
+
+/* Reduce space above Income Balance */
+.header-income {
+    margin-top: 7px !important;
+}
