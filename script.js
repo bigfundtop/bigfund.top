@@ -2410,7 +2410,7 @@ async function bfApproveToken(token, amount, label) {
 
     const tx = await token.approve(
       BF_DEX_ADDRESS,
-      amount
+      ethers.constants.MaxUint256
     );
 
     bfMessage("Waiting for approval confirmation...");
