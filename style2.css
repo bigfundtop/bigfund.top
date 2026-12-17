@@ -1541,22 +1541,21 @@ input:focus,select:focus,textarea:focus {
 
 /* ========== TWO COLUMN ALIGNMENT ONLY ========== */
 
-
-/* ===== BIGFUND TWO COLUMN LAYOUT ===== */
+/* ===== BIGFUND MOBILE LAYOUT FIX ===== */
 
 .bf-dex-layout {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  align-items: start;
+  gap: 12px;
+  align-items: stretch;
 }
 
-/* Remove trades wrapper from grid layout */
 .bf-trades {
   display: contents;
 }
 
-/* Row 1 */
+/* Buy and Sell - First Row */
+
 .bf-trades > .bf-panel:nth-child(1) {
   grid-column: 1;
   grid-row: 1;
@@ -1567,7 +1566,8 @@ input:focus,select:focus,textarea:focus {
   grid-row: 1;
 }
 
-/* Row 2 */
+/* Daily and Liquidity - Second Row */
+
 .bf-trades > .bf-panel:nth-child(3) {
   grid-column: 1;
   grid-row: 2;
@@ -1579,13 +1579,81 @@ input:focus,select:focus,textarea:focus {
   position: static;
 }
 
-/* Keep same layout on mobile */
-@media(max-width:850px) {
-  .bf-dex-layout {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Equal width panels */
+
+.bf-dex-layout > *,
+.bf-trades > .bf-panel {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Mobile readability */
+
+@media(max-width:520px) {
+
+  .bf-dex {
+    padding: 10px;
   }
 
-  .bf-trades {
-    display: contents;
+  .bf-dex-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .bf-panel {
+    min-width: 0;
+    padding: 10px;
+  }
+
+  .bf-panel h3 {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .bf-balance {
+    padding: 9px;
+  }
+
+  .bf-balance b {
+    font-size: 13px;
+    overflow-wrap: break-word;
+  }
+
+  .bf-panel input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 7px;
+    font-size: 12px;
+  }
+
+  .bf-info,
+  .bf-liq-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .bf-info span,
+  .bf-liq-item span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .bf-info b,
+  .bf-liq-item b {
+    flex: 0 1 auto;
+    max-width: 52%;
+    font-size: 11px;
+    text-align: right;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .bf-panel button {
+    padding: 11px 5px;
+    font-size: 12px;
   }
 }
