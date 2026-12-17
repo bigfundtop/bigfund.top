@@ -188,9 +188,9 @@ body > .container:first-of-type {
     color: #F5D98A;
     letter-spacing: 0.4px;
     text-shadow: 0 1px 5px rgba(217,183,91,0.18);
-    overflow: visible;
-    text-overflow: unset;
-    white-space: normal;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
 }
 
 /* USER ID */
