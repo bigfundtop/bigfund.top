@@ -1249,7 +1249,12 @@ input:focus,select:focus,textarea:focus {
 }
 
 
-.wallet-status,
-#walletStatus {
-    margin-top: 20px !important;
+
+#wallet.walletAddress {
+    display: block !important;
+    width: 100% !important;
+    white-space: nowrap !important;
+    font-size: 12px !important;
+    text-align: center !important;
+    margin: 12px auto 5px !important;
 }
