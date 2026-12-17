@@ -140,53 +140,60 @@ body > .container:first-of-type {
   padding-top: 34px;
 }
 
-/* Brand and wallet header */
+
+/* LOGO */
 .bigfund-logo {
-  display: block;
-  width: min(165px, 58vw);
-  max-height: 110px;
-  object-fit: contain;
-  margin: 28px auto 14px;
-  filter: drop-shadow(0 8px 22px rgba(217,183,91,.16));
+    display: block;
+    width: min(145px, 48vw);
+    max-height: 75px;
+    object-fit: contain;
+    margin: 18px auto 20px;
+    filter: drop-shadow(0 5px 12px rgba(217,183,91,.12));
 }
 
+/* PROFILE ROW */
 .user-profile-row {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 12px;
-    width: 100%;
-    margin: 12px auto 20px;
-    padding: 0 12px;
+    gap: 22px;
+    width: 92%;
+    margin: 10px auto 24px;
+    padding: 0;
     box-sizing: border-box;
 }
 
+/* WALLET + ID */
 .user-profile-row .walletAddress,
 .user-profile-row #userIdBadge {
     flex: 1;
     min-width: 0;
     max-width: 50%;
     margin: 0;
-    padding: 12px 8px;
+    padding: 10px 6px;
     text-align: center;
-    border: 1px solid var(--line);
-    border-radius: 999px;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0;
     box-sizing: border-box;
 }
 
+/* WALLET */
 .user-profile-row .walletAddress {
     font-size: 12px;
+    color: var(--gold-2);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+/* USER ID */
 .user-profile-row #userIdBadge {
     font-size: 13px;
     color: var(--gold-2);
     font-weight: 700;
-    background: rgba(217,183,91,.07);
 }
+
 
 .mainBtn, .mainBtn1 {
   display: block;
