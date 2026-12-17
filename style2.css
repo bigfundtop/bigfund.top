@@ -1194,4 +1194,14 @@ input:focus,select:focus,textarea:focus {
 }
 
 
+/* REMOVE TOP BLACK SPACE */
+.bigfund-logo {
+    display: block;
+    margin: 0px auto 15px !important;
+}
 
+/* LOGO PARENT */
+.logo-container {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
