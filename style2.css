@@ -823,7 +823,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
 }
 
 @media (max-width: 360px) {
-  .big-coin-grid, .grid, .bf-pool-stats { grid-template-columns: 1fr; }
+  .big-coin-grid, .grid, .bf-pool-stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
   #joinLevelsBox { grid-template-columns: 1fr 1fr; }
   .big-coin-header { gap: 8px; }
   .big-coin-logo-box { flex-basis: 62px; width: 62px; height: 62px; }
