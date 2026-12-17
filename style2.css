@@ -1258,3 +1258,9 @@ input:focus,select:focus,textarea:focus {
     text-align: center !important;
     margin: 12px auto 5px !important;
 }
+
+
+/* Reduce space below Wallet Connected */
+.register-card {
+    margin-top: 7px !important;
+}
