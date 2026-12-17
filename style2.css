@@ -1250,3 +1250,8 @@ input:focus,select:focus,textarea:focus {
 
 
 
+.wallet-status,
+#walletStatus {
+    font-size: 13px !important;
+    margin-top: 10px !important;
+}
