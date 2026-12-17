@@ -1248,22 +1248,3 @@ input:focus,select:focus,textarea:focus {
 
 
 
-/* LOGO SIZE + POSITION */
-.bigfund-logo {
-    width: 65px !important;
-    max-height: 60px !important;
-    margin: 25px auto 5px !important;
-}
-
-/* WALLET STATUS POSITION */
-.wallet-status,
-#walletStatus {
-    margin-top: 5px !important;
-    margin-bottom: 5px !important;
-    padding: 0 !important;
-}
-
-/* REGISTER SECTION SPACING */
-.register-card {
-    margin-top: 10px !important;
-}
