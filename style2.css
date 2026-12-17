@@ -1019,3 +1019,119 @@ input:focus,select:focus,textarea:focus {
 .mainBtn {
     display: none !important;
 }
+
+
+
+
+
+/* =====================================
+   BIGFUND LOGO SIZE
+===================================== */
+
+.bigfund-logo {
+    width: 165px !important;
+    max-height: 75px !important;
+    margin: 5px auto 18px !important;
+    object-fit: contain;
+}
+
+/* =====================================
+   USER PROFILE BOX
+===================================== */
+
+.user-profile-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    width: 100%;
+    max-width: 650px;
+
+    margin: 12px auto 24px;
+    padding: 13px 18px;
+
+    background: linear-gradient(
+        145deg,
+        #172332,
+        #101823
+    );
+
+    border: 1px solid rgba(201,166,90,.35);
+    border-radius: 15px;
+
+    box-shadow:
+        0 8px 25px rgba(0,0,0,.25),
+        inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+/* USER NAME - LEFT */
+
+.user-profile-row .walletAddress {
+    flex: 1;
+    min-width: 0;
+    width: auto !important;
+    max-width: none !important;
+
+    margin: 0 !important;
+    padding: 8px 4px;
+
+    color: #f4dda0 !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+
+    font-size: 15px;
+    font-weight: 800;
+    text-align: left;
+
+    overflow-wrap: anywhere;
+}
+
+/* USER ID - RIGHT */
+
+.user-profile-row #userIdBadge {
+    flex: 0 0 auto;
+    width: auto !important;
+
+    margin: 0 !important;
+    padding: 9px 13px;
+
+    color: #ff9999 !important;
+    background: rgba(255,75,75,.09) !important;
+
+    border: 1px solid rgba(255,100,100,.32);
+    border-radius: 9px;
+
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .bigfund-logo {
+        width: 145px !important;
+        max-height: 65px !important;
+    }
+
+    .user-profile-row {
+        width: 100%;
+        padding: 11px 12px;
+        gap: 8px;
+        margin: 10px auto 20px;
+        border-radius: 13px;
+    }
+
+    .user-profile-row .walletAddress {
+        font-size: 13px;
+    }
+
+    .user-profile-row #userIdBadge {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+}
