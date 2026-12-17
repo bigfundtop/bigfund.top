@@ -143,7 +143,7 @@ body > .container:first-of-type {
 /* Brand and wallet header */
 .bigfund-logo {
   display: block;
-  width: min(220px, 58vw);
+  width: min(165px, 58vw);
   max-height: 110px;
   object-fit: contain;
   margin: 28px auto 14px;
