@@ -144,10 +144,10 @@ body > .container:first-of-type {
 /* LOGO */
 .bigfund-logo {
     display: block;
-    width: min(105px, 48vw);
+    width: min(80px, 48vw);
     max-height: 75px;
     object-fit: contain;
-    margin: 25px auto 20px;
+    margin: 35px auto 20px;
     filter: drop-shadow(0 5px 12px rgba(217,183,91,.12));
 }
 
@@ -159,7 +159,7 @@ body > .container:first-of-type {
     align-items: center;
     gap: 22px;
     width: 92%;
-    margin: 25px auto 5px;
+    margin: 25px auto 0px;
     padding: 0;
     box-sizing: border-box;
     border: none !important;
