@@ -13,7 +13,7 @@ let leaderboard = [];
 let usernameContract;
 
 // BIGFUNDToken deployed contract address
-const bigTokenAddress = "0x682B63354FF73D61d21EC761d2C62075Df390E9F";
+const bigTokenAddress = "0x34D903aaC74bfce52B6E39C1F14179ed440fA170";
 
 
 const usernameContractAddress =
@@ -27,7 +27,7 @@ const usernameABI = [
 ];
 
 // Replace with your NEW deployed BigFund rewards contract address.
-const contractAddress = "0x9C0dCA6fc1faD57070E82c3D5FefF55dC3531004";
+const contractAddress = "0x42Ff24E9cCE3Fe34E45494f407109515237b2A6B";
 
 const usdtAddress =
     "0xc2132D05D31c914a87C6611C10748AEb04B58e8F";
@@ -1790,7 +1790,7 @@ function closeTermsModal() {
 
 // IMPORTANT: Use the DEPLOYED BIGFUND DEX address here.
 // This is NOT the BIG token address.
-const BF_DEX_ADDRESS = "0x7726561DbBa783260860a886D3A4EE2DC436f9e2";
+const BF_DEX_ADDRESS = "0x7575F5eE5bF836527BeD015Bfa985aDE3dD11458";
 
 let bfDex = null;
 let bfBig = null;
