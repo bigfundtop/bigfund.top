@@ -1238,3 +1238,56 @@ input:focus,select:focus,textarea:focus {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
 }
+
+
+
+
+
+/* =====================================
+   BIGFUND POOL — TWO COLUMN LAYOUT
+===================================== */
+
+.bf-pool-stats {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+}
+
+.bf-pool-stat {
+    min-height: 85px !important;
+    padding: 14px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 13px !important;
+}
+
+.bf-pool-stat span {
+    font-size: 12px !important;
+}
+
+.bf-pool-stat strong {
+    font-size: 16px !important;
+    overflow-wrap: anywhere;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .bf-pool-card {
+        padding: 16px !important;
+    }
+
+    .bf-pool-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 9px !important;
+    }
+
+    .bf-pool-stat {
+        min-height: 78px !important;
+        padding: 11px !important;
+    }
+
+    .bf-pool-stat strong {
+        font-size: 14px !important;
+    }
+}
