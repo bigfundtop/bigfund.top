@@ -207,6 +207,8 @@ async function connectWallet() {
    
     startTimers(); // ✅ ADDED
     listenEvents();
+    // Start BIGFUND DEX using the SAME connected wallet
+    await connectBigfundDex();
 
   } catch (err) {
     console.log(err);
@@ -1765,3 +1767,741 @@ function openTermsModal() {
 function closeTermsModal() {
     document.getElementById("termsModal").style.display = "none";
 }
+
+
+
+
+
+
+
+/* ==================================================
+   BIGFUND DEX
+   Uses existing TRC wallet:
+   provider, signer, user, usdt
+   Ethers.js v5.7.2
+================================================== */
+
+// Put your deployed BIGFUND DEX contract address here
+const BF_DEX_ADDRESS = "0x7726561DbBa783260860a886D3A4EE2DC436f9e2";
+
+let bfDex = null;
+let bfBig = null;
+let bfDexPrice = null;
+let bfBigBal = null;
+let bfUsdtBal = null;
+let bfRemaining = null;
+let bfDailyAmount = null;
+let bfCooldown = 0;
+let bfDailyTaxPercent = 20;
+let bfDailyLimit = null;
+let bfPaused = false;
+let bfPairEnabled = false;
+let bfDexTimer = null;
+let bfDexBusy = false;
+
+const bfDexABI = [
+  "function token() view returns(address)",
+  "function usdPrice() view returns(uint256)",
+  "function paused() view returns(bool)",
+  "function usdtPairEnabled() view returns(bool)",
+  "function buyWithUSDT(uint256)",
+  "function sellPurchasedCoins(uint256)",
+  "function sellOnePercent()",
+  "function purchasedCoins(address) view returns(uint256)",
+  "function totalSoldCoins(address) view returns(uint256)",
+  "function lastSellTime(address) view returns(uint256)",
+  "function SELL_COOLDOWN() view returns(uint256)",
+  "function rewardSellTaxPercent() view returns(uint256)",
+  "function dailySellLimitUSDT() view returns(uint256)"
+];
+
+const bfErc20ABI = [
+  "function balanceOf(address) view returns(uint256)",
+  "function allowance(address,address) view returns(uint256)",
+  "function approve(address,uint256) returns(bool)"
+];
+
+function bfEl(id) {
+  return document.getElementById(id);
+}
+
+function bfText(id, value) {
+  const el = bfEl(id);
+  if (el) el.textContent = value;
+}
+
+function bfShow(id, show) {
+  const el = bfEl(id);
+  if (el) el.hidden = !show;
+}
+
+function bfBigFormat(value) {
+  return Number(
+    ethers.utils.formatUnits(value, 18)
+  ).toLocaleString("en-US", {
+    maximumFractionDigits: 4
+  });
+}
+
+function bfUsdtFormat(value) {
+  return Number(
+    ethers.utils.formatUnits(value, 6)
+  ).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 6
+  });
+}
+
+function bfParseBig(value) {
+  return ethers.utils.parseUnits(value, 18);
+}
+
+function bfParseUsdt(value) {
+  return ethers.utils.parseUnits(value, 6);
+}
+
+function bfMessage(message) {
+  bfText("bfDexMessage", message);
+}
+
+
+// ================= CONNECT USING OLD WALLET =================
+
+async function connectBigfundDex() {
+  try {
+    if (!provider || !signer || !user || !usdt) {
+      throw new Error("Connect your existing wallet first.");
+    }
+
+    if (!ethers.utils.isAddress(BF_DEX_ADDRESS)) {
+      throw new Error("Enter the correct DEX contract address.");
+    }
+
+    bfMessage("Connecting BIGFUND DEX...");
+
+    bfDex = new ethers.Contract(
+      BF_DEX_ADDRESS,
+      bfDexABI,
+      signer
+    );
+
+    const bigAddress = await bfDex.token();
+
+    bfBig = new ethers.Contract(
+      bigAddress,
+      bfErc20ABI,
+      signer
+    );
+
+    bfText(
+      "bfWallet",
+      user.slice(0, 6) + "..." + user.slice(-4)
+    );
+
+    await bfLoadDex();
+
+    if (bfDexTimer) clearInterval(bfDexTimer);
+
+    bfDexTimer = setInterval(() => {
+      bfLoadDex().catch(console.error);
+    }, 20000);
+
+    bfMessage("BIGFUND DEX connected.");
+
+  } catch (e) {
+    console.error(e);
+    bfMessage(bfError(e));
+  }
+}
+
+
+// ================= LOAD BALANCES + LIQUIDITY =================
+
+async function bfLoadDex() {
+  if (!bfDex || !user || !bfBig || !usdt) return;
+
+  try {
+    const r = await Promise.all([
+      bfDex.usdPrice(),
+      bfBig.balanceOf(user),
+      usdt.balanceOf(user),
+      bfBig.balanceOf(BF_DEX_ADDRESS),
+      usdt.balanceOf(BF_DEX_ADDRESS),
+      bfBig.balanceOf(user),
+      bfDex.purchasedCoins(user),
+      bfDex.totalSoldCoins(user),
+      bfDex.lastSellTime(user),
+      bfDex.SELL_COOLDOWN(),
+      bfDex.rewardSellTaxPercent(),
+      bfDex.dailySellLimitUSDT(),
+      bfDex.paused(),
+      bfDex.usdtPairEnabled()
+    ]);
+
+    bfDexPrice = r[0];
+    bfBigBal = r[1];
+    bfUsdtBal = r[2];
+
+    const bigLiquidity = r[3];
+    const usdtLiquidity = r[4];
+
+    const purchased = r[6];
+    const sold = r[7];
+
+    bfRemaining = purchased.gte(sold)
+      ? purchased.sub(sold)
+      : ethers.constants.Zero;
+
+    bfCooldown = Math.max(
+      0,
+      Number(r[8].toString()) +
+      Number(r[9].toString()) -
+      Math.floor(Date.now() / 1000)
+    );
+
+    bfDailyTaxPercent = Number(r[10].toString());
+    bfDailyLimit = r[11];
+    bfPaused = r[12];
+    bfPairEnabled = r[13];
+
+    const price = Number(
+      ethers.utils.formatUnits(bfDexPrice, 6)
+    );
+
+    bfText("bfPrice", "$" + price.toFixed(6));
+    bfText("bfLiquidityPrice", price.toFixed(6) + " USDT");
+
+    bfText("bfBuyBalance", bfUsdtFormat(bfUsdtBal) + " USDT");
+    bfText("bfSellBalance", bfBigFormat(bfBigBal) + " BIG");
+    bfText("bfDailyBalance", bfBigFormat(bfBigBal) + " BIG");
+
+    bfText("bfRemaining", bfBigFormat(bfRemaining) + " BIG");
+
+    bfText("bfBigLiquidity", bfBigFormat(bigLiquidity) + " BIG");
+    bfText("bfUsdtLiquidity", bfUsdtFormat(usdtLiquidity) + " USDT");
+
+    bfText("bfDailyTax", bfDailyTaxPercent + "%");
+    bfText("bfDailyLimit", bfUsdtFormat(bfDailyLimit) + " USDT");
+
+    bfText(
+      "bfDexStatus",
+      bfPaused ? "Paused" : bfPairEnabled ? "Active" : "Pair Disabled"
+    );
+
+    bfUpdateBuyQuote();
+    bfUpdateSellQuote();
+    bfUpdateDailyQuote();
+
+    await bfUpdateApprovals();
+    bfUpdateButtons();
+    bfUpdateCooldown();
+
+  } catch (e) {
+    console.error("BIGFUND DEX load error:", e);
+    bfMessage(bfError(e));
+  }
+}
+
+
+// ================= BUY QUOTE =================
+
+function bfUpdateBuyQuote() {
+  try {
+    const value = bfEl("bfBuyAmount").value.trim();
+
+    if (!value || Number(value) <= 0 || !bfDexPrice) {
+      bfText("bfBuyReceive", "0 BIG");
+      return;
+    }
+
+    const amount = bfParseUsdt(value);
+    const net = amount.sub(amount.mul(50).div(10000));
+
+    const bigAmount = net
+      .mul(ethers.BigNumber.from("1000000000000000000"))
+      .div(bfDexPrice);
+
+    bfText(
+      "bfBuyReceive",
+      bfBigFormat(bigAmount) + " BIG"
+    );
+
+  } catch (e) {
+    bfText("bfBuyReceive", "Invalid amount");
+  }
+}
+
+
+// ================= NORMAL SELL QUOTE =================
+
+function bfUpdateSellQuote() {
+  try {
+    const value = bfEl("bfSellAmount").value.trim();
+
+    if (!value || Number(value) <= 0 || !bfDexPrice) {
+      bfText("bfSellReceive", "0 USDT");
+      return;
+    }
+
+    const amount = bfParseBig(value);
+
+    const gross = amount
+      .mul(bfDexPrice)
+      .div(ethers.BigNumber.from("1000000000000000000"));
+
+    const net = gross.sub(gross.mul(50).div(10000));
+
+    bfText(
+      "bfSellReceive",
+      bfUsdtFormat(net) + " USDT"
+    );
+
+  } catch (e) {
+    bfText("bfSellReceive", "Invalid amount");
+  }
+}
+
+
+// ================= DAILY 1% SELL QUOTE =================
+
+function bfCalculateDailyAmount() {
+  if (!bfBigBal || !bfDexPrice || bfDexPrice.isZero()) {
+    return ethers.constants.Zero;
+  }
+
+  let amount = bfBigBal.div(100);
+
+  const grossInitial = amount
+    .mul(bfDexPrice)
+    .div(ethers.BigNumber.from("1000000000000000000"));
+
+  // Contract checks daily limit before minimum adjustment
+  if (grossInitial.gt(bfDailyLimit)) {
+    return ethers.constants.Zero;
+  }
+
+  // Contract minimum is $0.50
+  if (grossInitial.lt(500000)) {
+    amount = ethers.BigNumber.from(500000)
+      .mul(ethers.BigNumber.from("1000000000000000000"))
+      .div(bfDexPrice);
+  }
+
+  return amount;
+}
+
+function bfUpdateDailyQuote() {
+  try {
+    bfDailyAmount = bfCalculateDailyAmount();
+
+    if (bfDailyAmount.isZero()) {
+      bfText("bfDailyAmount", "Not available");
+      bfText("bfDailyReceive", "0 USDT");
+      return;
+    }
+
+    const gross = bfDailyAmount
+      .mul(bfDexPrice)
+      .div(ethers.BigNumber.from("1000000000000000000"));
+
+    const tax = gross.mul(bfDailyTaxPercent).div(100);
+    const net = gross.sub(tax);
+
+    bfText(
+      "bfDailyAmount",
+      bfBigFormat(bfDailyAmount) + " BIG"
+    );
+
+    bfText(
+      "bfDailyReceive",
+      bfUsdtFormat(net) + " USDT"
+    );
+
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+
+// ================= APPROVAL VISIBILITY =================
+
+async function bfUpdateApprovals() {
+  if (!bfDex || !bfBig || !usdt) return;
+
+  const buyValue = bfEl("bfBuyAmount").value.trim();
+  const sellValue = bfEl("bfSellAmount").value.trim();
+
+  if (buyValue && Number(buyValue) > 0) {
+    const amount = bfParseUsdt(buyValue);
+    const allowance = await usdt.allowance(user, BF_DEX_ADDRESS);
+
+    bfShow("bfApproveUSDT", allowance.lt(amount));
+  } else {
+    bfShow("bfApproveUSDT", false);
+  }
+
+  if (sellValue && Number(sellValue) > 0) {
+    const amount = bfParseBig(sellValue);
+    const allowance = await bfBig.allowance(user, BF_DEX_ADDRESS);
+
+    bfShow("bfApproveBIG", allowance.lt(amount));
+  } else {
+    bfShow("bfApproveBIG", false);
+  }
+
+  if (bfDailyAmount && !bfDailyAmount.isZero()) {
+    const allowance = await bfBig.allowance(user, BF_DEX_ADDRESS);
+
+    bfShow("bfApproveDaily", allowance.lt(bfDailyAmount));
+  } else {
+    bfShow("bfApproveDaily", false);
+  }
+}
+
+
+// ================= BUTTON ENABLE / DISABLE =================
+
+function bfUpdateButtons() {
+  const active = !!bfDex && !bfPaused && bfPairEnabled;
+
+  const buyValue = bfEl("bfBuyAmount").value.trim();
+  const sellValue = bfEl("bfSellAmount").value.trim();
+
+  let buyReady = false;
+  let sellReady = false;
+
+  try {
+    if (buyValue && Number(buyValue) >= 1) {
+      buyReady = bfUsdtBal.gte(bfParseUsdt(buyValue));
+    }
+  } catch (e) {}
+
+  try {
+    if (sellValue && Number(sellValue) > 0) {
+      const amount = bfParseBig(sellValue);
+      const gross = amount.mul(bfDexPrice)
+        .div(ethers.BigNumber.from("1000000000000000000"));
+
+      sellReady =
+        amount.lte(bfRemaining) &&
+        amount.lte(bfBigBal) &&
+        gross.gte(500000);
+    }
+  } catch (e) {}
+
+  bfEl("bfBuyButton").disabled =
+    !active || !buyReady || bfDexBusy;
+
+  bfEl("bfSellButton").disabled =
+    !active || !sellReady || bfDexBusy;
+
+  bfEl("bfDailySell").disabled =
+    !active ||
+    !bfDailyAmount ||
+    bfDailyAmount.isZero() ||
+    bfCooldown > 0 ||
+    bfDexBusy;
+}
+
+
+// ================= APPROVE TRANSACTION =================
+
+async function bfApprove(token, amount, label) {
+  if (bfDexBusy) return;
+
+  try {
+    bfDexBusy = true;
+    bfUpdateButtons();
+
+    bfMessage("Waiting for " + label + " approval...");
+
+    const tx = await token.approve(BF_DEX_ADDRESS, amount);
+    await tx.wait();
+
+    bfMessage(label + " approved successfully.");
+
+    await bfLoadDex();
+
+  } catch (e) {
+    bfMessage(bfError(e));
+  } finally {
+    bfDexBusy = false;
+    bfUpdateButtons();
+  }
+}
+
+async function bfApproveUSDT() {
+  const value = bfEl("bfBuyAmount").value.trim();
+  if (!value || Number(value) <= 0) return;
+
+  await bfApprove(
+    usdt,
+    bfParseUsdt(value),
+    "USDT"
+  );
+}
+
+async function bfApproveBIG() {
+  const value = bfEl("bfSellAmount").value.trim();
+  if (!value || Number(value) <= 0) return;
+
+  await bfApprove(
+    bfBig,
+    bfParseBig(value),
+    "BIG"
+  );
+}
+
+async function bfApproveDaily() {
+  if (!bfDailyAmount || bfDailyAmount.isZero()) return;
+
+  await bfApprove(
+    bfBig,
+    bfDailyAmount,
+    "Daily BIG"
+  );
+}
+
+
+// ================= TRANSACTION =================
+
+async function bfSendTransaction(txPromise, title) {
+  if (bfDexBusy) return;
+
+  bfDexBusy = true;
+  bfUpdateButtons();
+
+  bfMessage(title + ": Confirm in your wallet...");
+
+  bfEl("bfDexTxLink").hidden = true;
+
+  try {
+    const tx = await txPromise;
+
+    bfEl("bfDexTxLink").href =
+      "https://polygonscan.com/tx/" + tx.hash;
+
+    bfEl("bfDexTxLink").hidden = false;
+
+    bfMessage(title + ": Waiting for confirmation...");
+
+    const receipt = await tx.wait();
+
+    if (receipt.status !== 1) {
+      throw new Error("Transaction failed.");
+    }
+
+    bfMessage(title + " successful.");
+
+    await bfLoadDex();
+
+  } catch (e) {
+    bfMessage(bfError(e));
+  } finally {
+    bfDexBusy = false;
+    bfUpdateButtons();
+  }
+}
+
+
+// ================= BUY BIG =================
+
+async function bfBuy() {
+  try {
+    const value = bfEl("bfBuyAmount").value.trim();
+
+    if (!value || Number(value) < 1) {
+      throw new Error("Minimum buy is 1 USDT.");
+    }
+
+    const amount = bfParseUsdt(value);
+
+    if (amount.gt(bfUsdtBal)) {
+      throw new Error("Insufficient USDT balance.");
+    }
+
+    const allowance = await usdt.allowance(user, BF_DEX_ADDRESS);
+
+    if (allowance.lt(amount)) {
+      throw new Error("Approve USDT first.");
+    }
+
+    await bfSendTransaction(
+      bfDex.buyWithUSDT(amount),
+      "BIG Buy"
+    );
+
+    bfEl("bfBuyAmount").value = "";
+
+  } catch (e) {
+    bfMessage(bfError(e));
+  }
+}
+
+
+// ================= NORMAL SELL =================
+
+async function bfSell() {
+  try {
+    const value = bfEl("bfSellAmount").value.trim();
+
+    if (!value || Number(value) <= 0) {
+      throw new Error("Enter BIG amount.");
+    }
+
+    const amount = bfParseBig(value);
+
+    if (amount.gt(bfRemaining)) {
+      throw new Error("Exceeds remaining purchased BIG.");
+    }
+
+    if (amount.gt(bfBigBal)) {
+      throw new Error("Insufficient BIG balance.");
+    }
+
+    const allowance = await bfBig.allowance(user, BF_DEX_ADDRESS);
+
+    if (allowance.lt(amount)) {
+      throw new Error("Approve BIG first.");
+    }
+
+    await bfSendTransaction(
+      bfDex.sellPurchasedCoins(amount),
+      "Normal BIG Sell"
+    );
+
+    bfEl("bfSellAmount").value = "";
+
+  } catch (e) {
+    bfMessage(bfError(e));
+  }
+}
+
+
+// ================= DAILY 1% SELL =================
+
+async function bfDailySell() {
+  try {
+    const last = await bfDex.lastSellTime(user);
+    const cooldown = await bfDex.SELL_COOLDOWN();
+
+    const remaining = Math.max(
+      0,
+      Number(last.toString()) +
+      Number(cooldown.toString()) -
+      Math.floor(Date.now() / 1000)
+    );
+
+    if (remaining > 0) {
+      throw new Error("Daily sell cooldown is active.");
+    }
+
+    const amount = bfCalculateDailyAmount();
+
+    if (amount.isZero()) {
+      throw new Error("Daily sell is not available.");
+    }
+
+    const allowance = await bfBig.allowance(user, BF_DEX_ADDRESS);
+
+    if (allowance.lt(amount)) {
+      throw new Error("Approve BIG for Daily Sell first.");
+    }
+
+    await bfSendTransaction(
+      bfDex.sellOnePercent(),
+      "Daily 1% Sell"
+    );
+
+  } catch (e) {
+    bfMessage(bfError(e));
+  }
+}
+
+
+// ================= COOLDOWN DISPLAY =================
+
+function bfUpdateCooldown() {
+  if (bfCooldown <= 0) {
+    bfText("bfCooldown", "Available");
+  } else {
+    const h = Math.floor(bfCooldown / 3600);
+    const m = Math.floor((bfCooldown % 3600) / 60);
+    const s = bfCooldown % 60;
+
+    bfText(
+      "bfCooldown",
+      h + "h " + m + "m " + s + "s"
+    );
+
+    bfCooldown--;
+  }
+
+  bfUpdateButtons();
+}
+
+
+// ================= ERROR =================
+
+function bfError(e) {
+  if (!e) return "Transaction failed.";
+
+  if (e.code === 4001) {
+    return "Transaction rejected by user.";
+  }
+
+  if (e.reason) return e.reason;
+
+  if (e.error && e.error.message) {
+    return e.error.message;
+  }
+
+  return e.message || "Transaction failed.";
+}
+
+
+// ================= INPUT EVENTS =================
+
+function bfBindDexEvents() {
+  bfEl("bfBuyAmount").addEventListener("input", async () => {
+    bfUpdateBuyQuote();
+    bfUpdateButtons();
+    if (bfDex) await bfUpdateApprovals();
+  });
+
+  bfEl("bfSellAmount").addEventListener("input", async () => {
+    bfUpdateSellQuote();
+    bfUpdateButtons();
+    if (bfDex) await bfUpdateApprovals();
+  });
+
+  bfEl("bfApproveUSDT").addEventListener("click", bfApproveUSDT);
+  bfEl("bfApproveBIG").addEventListener("click", bfApproveBIG);
+  bfEl("bfApproveDaily").addEventListener("click", bfApproveDaily);
+
+  bfEl("bfBuyButton").addEventListener("click", bfBuy);
+  bfEl("bfSellButton").addEventListener("click", bfSell);
+  bfEl("bfDailySell").addEventListener("click", bfDailySell);
+}
+
+
+// ================= START DEX UI =================
+
+function bfDexStart() {
+  if (!bfEl("bfDex")) return;
+
+  bfBindDexEvents();
+
+  setInterval(() => {
+    if (bfDex && bfCooldown > 0) {
+      bfUpdateCooldown();
+    }
+  }, 1000);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bfDexStart);
+} else {
+  bfDexStart();
+        }
+        
