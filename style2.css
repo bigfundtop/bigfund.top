@@ -147,7 +147,7 @@ body > .container:first-of-type {
     width: min(105px, 48vw);
     max-height: 75px;
     object-fit: contain;
-    margin: 18px auto 20px;
+    margin: 25px auto 20px;
     filter: drop-shadow(0 5px 12px rgba(217,183,91,.12));
 }
 
