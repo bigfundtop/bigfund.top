@@ -1225,3 +1225,32 @@ input:focus,select:focus,textarea:focus {
     margin-top: 0 !important;
     padding-top: 0 !important;
 }
+
+
+
+/* LOGO SIZE + TOP SPACE */
+.bigfund-logo {
+    width: 90px !important;
+    max-height: 60px !important;
+    margin: 35px auto 10px !important;
+}
+
+/* WALLET + USER ID SPACING */
+.user-profile-row {
+    gap: 10px !important;
+    margin: 10px auto 0 !important;
+    padding: 0 !important;
+}
+
+/* SHOW FULL WALLET TEXT */
+.user-profile-row .walletAddress {
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: normal !important;
+    font-size: 12px !important;
+}
+
+/* REMOVE TOP THIN LINE */
+.card::before {
+    display: none !important;
+}
