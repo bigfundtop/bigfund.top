@@ -1001,7 +1001,7 @@ async function loadLeaderboard(){
 // READ EVENTS (DEBUG)
 // ==========================
 
-const DEPLOY_BLOCK = 98105375;
+const DEPLOY_BLOCK = 98686179;
 
 const latestBlock = await provider.getBlockNumber();
 
