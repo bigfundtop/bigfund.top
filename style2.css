@@ -1262,7 +1262,7 @@ input:focus,select:focus,textarea:focus {
 
 /* Reduce space below Wallet Connected */
 .register-card {
-    margin-top: 7px !important;
+    margin-top: 4px !important;
 }
 
 
@@ -1273,5 +1273,5 @@ input:focus,select:focus,textarea:focus {
 
 /* Reduce space above Income Balance */
 .header-income {
-    margin-top: 7px !important;
+    margin-top: 4px !important;
 }
