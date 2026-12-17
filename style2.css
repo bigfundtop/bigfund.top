@@ -183,7 +183,7 @@ body > .container:first-of-type {
 
 /* WALLET NAME */
 .user-profile-row .walletAddress {
-    font-size: 8px;
+    font-size: 12px;
     font-weight: 800;
     color: #F5D98A;
     letter-spacing: 0.4px;
