@@ -1028,10 +1028,17 @@ input:focus,select:focus,textarea:focus {
    BIGFUND LOGO SIZE
 ===================================== */
 
+
+
+/* =====================================
+   BIGFUND LOGO
+===================================== */
+
 .bigfund-logo {
+    display: block !important;
     width: 165px !important;
     max-height: 75px !important;
-    margin: 5px auto 18px !important;
+    margin: 25px auto 0px !important;
     object-fit: contain;
 }
 
@@ -1048,24 +1055,17 @@ input:focus,select:focus,textarea:focus {
     width: 100%;
     max-width: 650px;
 
-    margin: 12px auto 24px;
+    margin: 0px auto 24px !important;
     padding: 13px 18px;
 
-    background: linear-gradient(
-        145deg,
-        #172332,
-        #101823
-    );
-
-    border: 1px solid rgba(201,166,90,.35);
-    border-radius: 15px;
-
-    box-shadow:
-        0 8px 25px rgba(0,0,0,.25),
-        inset 0 1px 0 rgba(255,255,255,.04);
+    /* No section background */
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
 }
 
-/* USER NAME - LEFT */
+/* WALLET ADDRESS - LEFT */
 
 .user-profile-row .walletAddress {
     flex: 1;
@@ -1116,14 +1116,14 @@ input:focus,select:focus,textarea:focus {
     .bigfund-logo {
         width: 145px !important;
         max-height: 65px !important;
+        margin: 25px auto 0px !important;
     }
 
     .user-profile-row {
         width: 100%;
-        padding: 11px 12px;
+        padding: 8px 12px;
         gap: 8px;
-        margin: 10px auto 20px;
-        border-radius: 13px;
+        margin: 0px auto 20px !important;
     }
 
     .user-profile-row .walletAddress {
@@ -1135,7 +1135,6 @@ input:focus,select:focus,textarea:focus {
         font-size: 11px;
     }
 }
-
 
 
 
