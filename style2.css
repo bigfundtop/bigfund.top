@@ -1227,8 +1227,4 @@ input:focus,select:focus,textarea:focus {
 }
 
 
-.bigfund-logo {
-    width: 110px !important;
-    max-height: 65px !important;
-    object-fit: contain !important;
-}
+
