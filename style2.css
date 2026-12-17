@@ -1232,7 +1232,7 @@ input:focus,select:focus,textarea:focus {
 
 /* PROFILE SPACING + LOGO POSITION */
 .bigfund-logo {
-    margin: 20px auto 5px !important;
+    margin: 8px auto 5px !important;
 }
 
 .user-profile-row {
