@@ -1135,3 +1135,106 @@ input:focus,select:focus,textarea:focus {
         font-size: 11px;
     }
 }
+
+
+
+
+
+/* =========================================
+   BIGFUND — COMPACT DASHBOARD
+========================================= */
+
+/* Dashboard Main Card */
+#dashboardSection {
+    padding: 20px !important;
+    margin: 15px auto !important;
+}
+
+/* System & User Info Grid */
+#dashboardSection #systemBox,
+#dashboardSection #userBox {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+}
+
+/* Individual Info Boxes */
+#dashboardSection .grid > div {
+    min-height: 85px !important;
+    padding: 13px 14px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    font-size: 13px !important;
+    line-height: 1.4;
+
+    border-radius: 13px !important;
+}
+
+/* Values */
+#dashboardSection .grid > div span,
+#dashboardSection .grid > div strong {
+    display: block;
+    margin-top: 7px;
+    font-size: 17px !important;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* Dashboard Heading */
+#dashboardSection h2 {
+    margin-bottom: 14px !important;
+}
+
+/* Tabs */
+#dashboardSection .tabs {
+    margin-bottom: 13px !important;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    #dashboardSection #systemBox,
+    #dashboardSection #userBox {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+
+    #dashboardSection {
+        padding: 15px !important;
+    }
+
+    #dashboardSection #systemBox,
+    #dashboardSection #userBox {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 9px !important;
+    }
+
+    #dashboardSection .grid > div {
+        min-height: 82px !important;
+        padding: 11px !important;
+        font-size: 12px !important;
+    }
+
+    #dashboardSection .grid > div span,
+    #dashboardSection .grid > div strong {
+        font-size: 15px !important;
+    }
+
+    #dashboardSection .tabs .tab {
+        min-height: 48px;
+    }
+}
+
+/* Very Small Screens */
+@media (max-width: 360px) {
+    #dashboardSection #systemBox,
+    #dashboardSection #userBox {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
