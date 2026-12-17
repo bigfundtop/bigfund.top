@@ -658,7 +658,7 @@ body > .container:first-of-type {
 .leader-loading { color: var(--muted); text-align: center; }
 
 /* Calculator */
-.calculator-card label { display: inline-block; margin-bottom: 6px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.calculator-card label { display: inline-block; margin-bottom: 6px; color: var(--muted); font-size: 8px; font-weight: 700; }
 .calculator-card .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .calculator-card .grid > div { padding: 0; background: transparent; border: 0; }
 .calculator-card #rewardResult {
@@ -669,13 +669,7 @@ body > .container:first-of-type {
   overflow-wrap: anywhere;
 }
 
-.calculator-card input {
-    font-size: 12px !important;
-    padding: 10px !important;
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-}
+
 
 /* Distribution graphics */
 .bf-fund-section {
