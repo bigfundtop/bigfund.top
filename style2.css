@@ -1228,3 +1228,20 @@ input:focus,select:focus,textarea:focus {
 
 
 
+
+
+/* PROFILE SPACING + LOGO POSITION */
+.bigfund-logo {
+    margin: 45px auto 5px !important;
+}
+
+.user-profile-row {
+    margin: 5px auto 0 !important;
+    padding: 0 !important;
+}
+
+.user-profile-row .walletAddress,
+.user-profile-row #userIdBadge {
+    padding: 4px 6px !important;
+    margin: 0 !important;
+}
