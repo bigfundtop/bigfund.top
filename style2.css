@@ -309,7 +309,7 @@ body > .container:first-of-type {
   font-size: 13px;
 }
 .terms-accept input { flex: 0 0 auto; margin-top: 4px; }
-.terms-accept label { line-height: 1.55; max-width: 230px; }
+.terms-accept label { line-height: 1.55; }
 .terms-accept a { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 
 .register-card #registerBtn { min-width: 150px; }
@@ -1277,7 +1277,4 @@ input:focus,select:focus,textarea:focus {
 }
 
 
-.terms-accept label {
-    line-height: 1.55;
-    max-width: 300px !important;
-}
+
