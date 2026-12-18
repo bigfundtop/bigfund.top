@@ -1775,7 +1775,7 @@ function closeTermsModal() {
 
 /* ==================================================
    BIGFUND DEX
-   Uses existing TRC wallet:
+   Uses existing Dex wallet:
    provider, signer, user, usdt
    Ethers.js v5.7.2
 ================================================== */
@@ -1784,7 +1784,7 @@ function closeTermsModal() {
         
 /* =========================================================
    BIGFUND DEX - FINAL JS
-   Uses existing TRC connectWallet(), provider, signer, user
+   Uses existing Dex connectWallet(), provider, signer, user
    Ethers.js 5.7.2
 ========================================================= */
 
