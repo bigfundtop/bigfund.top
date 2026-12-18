@@ -298,7 +298,7 @@ body > .container:first-of-type {
 .card > h2, .box > h3 { margin-top: 0; }
 
 .register-card { max-width: 680px; }
-.register-card input#ref { margin-bottom: 13px; }
+.register-card input#ref { margin-bottom: 5px; }
 
 .terms-accept {
   display: flex;
