@@ -2795,7 +2795,7 @@ function bfAttachToExistingWalletButton() {
     return;
   }
 
-  // Preserve the original TRC wallet connection.
+  // Preserve the original wallet connection.
   // Then initialize BIGFUND DEX using the same wallet.
   window.connectWallet = async function (...args) {
     try {
