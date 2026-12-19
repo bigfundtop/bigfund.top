@@ -1695,7 +1695,7 @@ input:focus,select:focus,textarea:focus {
 .bf-price-chart {
     width: 100%;
     box-sizing: border-box;
-    margin: -20px 0 5px !important;
+    margin: -15px 0 5px !important;
     padding: 12px;
     background: #0b111a;
     border: 1px solid #303747;
