@@ -2849,3 +2849,411 @@ if (window.ethereum) {
   });
 }
 
+
+
+
+
+
+/* =========================================
+   BIGFUND LIVE PRICE CHART
+   Polygon + Ethers.js v5.7.2 + Chart.js
+========================================= */
+
+(async function initBigfundPriceChart() {
+
+    const DEX_ADDRESS =
+        "0x7575F5eE5bF836527BeD015Bfa985aDE3dD11458";
+
+    const RPC_URL = "https://polygon-rpc.com";
+
+    // Recent history scan.
+    // Increase or use deployment block for full history.
+    const HISTORY_BLOCKS = 50000;
+
+    const canvas = document.getElementById("bfPriceChart");
+
+    if (!canvas || typeof Chart === "undefined" ||
+        typeof ethers === "undefined") {
+        console.error("Chart.js or Ethers.js not loaded.");
+        return;
+    }
+
+    const rpc = new ethers.providers.JsonRpcProvider(RPC_URL);
+
+    const dex = new ethers.Contract(
+        DEX_ADDRESS,
+        [
+            "function usdPrice() view returns(uint256)",
+            "event TradePriceSnapshot(uint256 price,uint256 timestamp)"
+        ],
+        rpc
+    );
+
+    let selectedRange = 900;
+    let allPrices = [];
+    const seenEvents = new Set();
+
+    const ctx = canvas.getContext("2d");
+
+    const gradient = ctx.createLinearGradient(0, 0, 0, 160);
+
+    gradient.addColorStop(
+        0,
+        "rgba(217,183,91,0.24)"
+    );
+
+    gradient.addColorStop(
+        1,
+        "rgba(217,183,91,0)"
+    );
+
+    const chart = new Chart(ctx, {
+
+        type: "line",
+
+        data: {
+            labels: [],
+
+            datasets: [{
+                label: "BIG Price",
+
+                data: [],
+
+                borderColor: "#d9b75b",
+                backgroundColor: gradient,
+
+                borderWidth: 2,
+                fill: true,
+
+                tension: 0.3,
+
+                pointRadius: 0,
+                pointHoverRadius: 4,
+
+                pointHoverBackgroundColor: "#f2d98b",
+                pointHoverBorderColor: "#d9b75b"
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            animation: false,
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            plugins: {
+
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+
+                    backgroundColor: "#101722",
+
+                    titleColor: "#d9b75b",
+
+                    bodyColor: "#ffffff",
+
+                    padding: 10,
+
+                    displayColors: false,
+
+                    callbacks: {
+
+                        label: function(context) {
+
+                            return "Price: $" +
+                                Number(context.raw).toFixed(6);
+
+                        }
+                    }
+                }
+            },
+
+            scales: {
+
+                x: {
+
+                    grid: {
+                        display: false
+                    },
+
+                    ticks: {
+                        color: "#8994a5",
+                        maxTicksLimit: 5,
+                        maxRotation: 0
+                    },
+
+                    border: {
+                        display: false
+                    }
+                },
+
+                y: {
+
+                    position: "right",
+
+                    grid: {
+                        color: "rgba(255,255,255,0.06)"
+                    },
+
+                    ticks: {
+
+                        color: "#aab3c0",
+
+                        maxTicksLimit: 5,
+
+                        callback: function(value) {
+
+                            return "$" +
+                                Number(value).toFixed(4);
+
+                        }
+                    },
+
+                    border: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+
+    // =================================
+    // DRAW CHART FOR SELECTED TIMEFRAME
+    // =================================
+
+    function drawChart() {
+
+        const now = Math.floor(Date.now() / 1000);
+
+        const cutoff = now - selectedRange;
+
+        const filtered = allPrices.filter(
+            item => item.time >= cutoff && item.time <= now
+        );
+
+        // Previous price as starting reference
+        const previous = allPrices.filter(
+            item => item.time < cutoff
+        );
+
+        if (previous.length) {
+
+            const lastPrevious = previous[previous.length - 1];
+
+            filtered.unshift({
+                time: cutoff,
+                price: lastPrevious.price
+            });
+        }
+
+        chart.data.labels = filtered.map(item => {
+
+            const date = new Date(item.time * 1000);
+
+            if (selectedRange === 86400) {
+
+                return date.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                });
+
+            }
+
+            return date.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            });
+
+        });
+
+        chart.data.datasets[0].data =
+            filtered.map(item => item.price);
+
+        chart.update("none");
+    }
+
+
+    // =================================
+    // ADD NEW PRICE
+    // =================================
+
+    function addPrice(price, timestamp, eventKey) {
+
+        if (!Number.isFinite(price) ||
+            !Number.isFinite(timestamp) ||
+            price <= 0) return;
+
+        if (eventKey) {
+
+            if (seenEvents.has(eventKey)) return;
+
+            seenEvents.add(eventKey);
+        }
+
+        allPrices.push({
+            time: timestamp,
+            price: price
+        });
+
+        allPrices.sort((a, b) => a.time - b.time);
+
+        // Keep 48 hours of data in memory
+        const cutoff =
+            Math.floor(Date.now() / 1000) - 172800;
+
+        allPrices = allPrices.filter(
+            item => item.time >= cutoff
+        );
+
+        drawChart();
+    }
+
+
+    // =================================
+    // TIMEFRAME BUTTONS
+    // =================================
+
+    document.querySelectorAll(".bf-tf").forEach(button => {
+
+        button.addEventListener("click", function() {
+
+            document.querySelectorAll(".bf-tf").forEach(btn => {
+                btn.classList.remove("active");
+            });
+
+            this.classList.add("active");
+
+            selectedRange = Number(this.dataset.range);
+
+            drawChart();
+
+        });
+
+    });
+
+
+    // =================================
+    // LIVE EVENT LISTENER
+    // =================================
+
+    dex.on(
+        "TradePriceSnapshot",
+        (price, timestamp, event) => {
+
+            const value = Number(
+                ethers.utils.formatUnits(price, 6)
+            );
+
+            const time = Number(timestamp.toString());
+
+            const key = event
+                ? event.transactionHash + "-" + event.logIndex
+                : "";
+
+            addPrice(value, time, key);
+
+            console.log("BIGFUND price:", value);
+
+        }
+    );
+
+
+    // =================================
+    // LOAD HISTORICAL EVENTS
+    // =================================
+
+    try {
+
+        const latestBlock = await rpc.getBlockNumber();
+
+        const fromBlock = Math.max(
+            0,
+            latestBlock - HISTORY_BLOCKS
+        );
+
+        for (
+            let start = fromBlock;
+            start <= latestBlock;
+            start += 2000
+        ) {
+
+            const end = Math.min(
+                start + 1999,
+                latestBlock
+            );
+
+            const events = await dex.queryFilter(
+                dex.filters.TradePriceSnapshot(),
+                start,
+                end
+            );
+
+            events.sort((a, b) =>
+                a.blockNumber - b.blockNumber ||
+                a.logIndex - b.logIndex
+            );
+
+            for (const event of events) {
+
+                const price = Number(
+                    ethers.utils.formatUnits(
+                        event.args.price, 6
+                    )
+                );
+
+                const timestamp = Number(
+                    event.args.timestamp.toString()
+                );
+
+                addPrice(
+                    price,
+                    timestamp,
+                    event.transactionHash + "-" + event.logIndex
+                );
+            }
+        }
+
+        // Initial current price if no events exist
+        if (allPrices.length === 0) {
+
+            const [price, block] = await Promise.all([
+
+                dex.usdPrice(),
+
+                rpc.getBlock("latest")
+
+            ]);
+
+            addPrice(
+                Number(
+                    ethers.utils.formatUnits(price, 6)
+                ),
+                block.timestamp
+            );
+        }
+
+        drawChart();
+
+        console.log("BIGFUND price chart ready.");
+
+    } catch (error) {
+
+        console.error(
+            "BIGFUND chart loading error:",
+            error
+        );
+
+    }
+
+})();
