@@ -257,6 +257,7 @@ function bfCreateChart() {
 
     const canvas =
         document.getElementById("bfPriceChart");
+   
 
     if (!canvas || typeof Chart === "undefined") {
 
@@ -266,6 +267,11 @@ function bfCreateChart() {
 
         return;
     }
+
+   // ADD HERE
+    canvas.parentElement.style.width = "100%";
+    canvas.parentElement.style.position = "relative";
+    canvas.style.width = "100%";
 
     if (bfPriceChart) {
 
