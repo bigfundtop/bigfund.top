@@ -583,9 +583,7 @@ if (document.readyState === "loading") {
 
         [...bfChartEvents, ...events].forEach(item => {
 
-            const key = item.txHash && item.logIndex !== undefined
-                ? item.txHash + "_" + item.logIndex
-                : item.time + "_" + item.price;
+            const key = item.time + "_" + item.price;
 
             map.set(key, item);
         });
@@ -805,9 +803,7 @@ if (document.readyState === "loading") {
 
             [...cached, ...freshEvents].forEach(item => {
 
-                const key = item.txHash && item.logIndex !== undefined
-                    ? item.txHash + "_" + item.logIndex
-                    : item.time + "_" + item.price;
+                const key = item.time + "_" + item.price;
 
                 merged.set(key, item);
             });
