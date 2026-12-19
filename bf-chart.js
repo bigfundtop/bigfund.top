@@ -460,3 +460,403 @@ if (document.readyState === "loading") {
 
     bfStartPriceChart();
 }
+
+
+
+
+
+
+
+/* ============================================
+   BIGFUND - SEPARATE 7 DAY HISTORY
+   LocalStorage Cache + On-Demand Fetch
+   Add after existing chart JS
+============================================ */
+
+(function () {
+
+    const BF7D_CACHE_KEY = "bigfund_7day_chart_cache_v1";
+    const BF7D_RANGE = 604800;
+    const BF7D_BLOCKS = 302400;
+    const BF7D_CHUNK = 5000;
+    const BF7D_WORKERS = 3;
+
+    let bf7dLoading = false;
+
+    // Separate event interface
+    const bf7dSnapshotInterface = new ethers.utils.Interface([
+        "event TradePriceSnapshot(uint256 price,uint256 timestamp)"
+    ]);
+
+    const bf7dSnapshotTopic =
+        bf7dSnapshotInterface.getEventTopic("TradePriceSnapshot");
+
+
+    /* ---------- ADD 7D BUTTON ---------- */
+
+    function bf7dAddButton() {
+
+        const container =
+            document.querySelector(".bf-timeframes");
+
+        if (!container || document.getElementById("bf7dButton")) return;
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.id = "bf7dButton";
+        button.className = "bf-tf";
+        button.dataset.range = BF7D_RANGE;
+        button.textContent = "1W";
+
+        container.appendChild(button);
+
+        button.addEventListener("click", function () {
+
+            document.querySelectorAll(".bf-tf").forEach(btn => {
+                btn.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
+            bfChartRange = BF7D_RANGE;
+
+            bf7dLoadHistory();
+        });
+    }
+
+
+    /* ---------- READ LOCAL CACHE ---------- */
+
+    function bf7dReadCache() {
+
+        try {
+
+            const saved = localStorage.getItem(BF7D_CACHE_KEY);
+
+            if (!saved) return [];
+
+            const data = JSON.parse(saved);
+
+            if (!Array.isArray(data)) return [];
+
+            return data;
+
+        } catch (error) {
+
+            console.warn("7D cache read error:", error);
+
+            return [];
+        }
+    }
+
+
+    /* ---------- SAVE LOCAL CACHE ---------- */
+
+    function bf7dSaveCache(events) {
+
+        try {
+
+            const cutoff = Date.now() - BF7D_RANGE * 1000;
+
+            const clean = events
+                .filter(item => item.time >= cutoff)
+                .sort((a, b) => a.time - b.time);
+
+            localStorage.setItem(
+                BF7D_CACHE_KEY,
+                JSON.stringify(clean)
+            );
+
+        } catch (error) {
+
+            console.warn("7D cache save error:", error);
+        }
+    }
+
+
+    /* ---------- MERGE CHART DATA ---------- */
+
+    function bf7dMergeEvents(events) {
+
+        const map = new Map();
+
+        [...bfChartEvents, ...events].forEach(item => {
+
+            const key = item.txHash && item.logIndex !== undefined
+                ? item.txHash + "_" + item.logIndex
+                : item.time + "_" + item.price;
+
+            map.set(key, item);
+        });
+
+        bfChartEvents = Array.from(map.values())
+            .sort((a, b) => a.time - b.time);
+
+        bfRenderChart();
+    }
+
+
+    /* ---------- SAFE LOG FETCH ---------- */
+
+    async function bf7dGetLogs(fromBlock, toBlock, topic) {
+
+        try {
+
+            return await bfChartProvider.getLogs({
+                address: BF_CHART_ADDRESS,
+                topics: [topic],
+                fromBlock,
+                toBlock
+            });
+
+        } catch (error) {
+
+            if (fromBlock >= toBlock) throw error;
+
+            const middle = Math.floor(
+                (fromBlock + toBlock) / 2
+            );
+
+            const first = await bf7dGetLogs(
+                fromBlock,
+                middle,
+                topic
+            );
+
+            const second = await bf7dGetLogs(
+                middle + 1,
+                toBlock,
+                topic
+            );
+
+            return [...first, ...second];
+        }
+    }
+
+
+    /* ---------- PARALLEL BLOCK SCAN ---------- */
+
+    async function bf7dScanLogs(fromBlock, latestBlock, topic) {
+
+        const ranges = [];
+
+        for (
+            let start = fromBlock;
+            start <= latestBlock;
+            start += BF7D_CHUNK
+        ) {
+
+            ranges.push({
+                from: start,
+                to: Math.min(
+                    start + BF7D_CHUNK - 1,
+                    latestBlock
+                )
+            });
+        }
+
+        const results = new Array(ranges.length);
+
+        let nextIndex = 0;
+
+        async function worker() {
+
+            while (nextIndex < ranges.length) {
+
+                const index = nextIndex++;
+
+                const range = ranges[index];
+
+                results[index] = await bf7dGetLogs(
+                    range.from,
+                    range.to,
+                    topic
+                );
+            }
+        }
+
+        await Promise.all(
+            Array.from(
+                { length: Math.min(BF7D_WORKERS, ranges.length) },
+                () => worker()
+            )
+        );
+
+        return results.flat();
+    }
+
+
+    /* ---------- FALLBACK TIMESTAMPS ---------- */
+
+    async function bf7dGetBlockTimes(logs) {
+
+        const blocks = [
+            ...new Set(logs.map(log => log.blockNumber))
+        ];
+
+        const times = {};
+
+        let index = 0;
+
+        async function worker() {
+
+            while (index < blocks.length) {
+
+                const blockNumber = blocks[index++];
+
+                times[blockNumber] =
+                    await bfGetBlockTime(blockNumber);
+            }
+        }
+
+        await Promise.all(
+            Array.from(
+                { length: Math.min(8, blocks.length) },
+                () => worker()
+            )
+        );
+
+        return times;
+    }
+
+
+    /* ---------- LOAD 7 DAY HISTORY ---------- */
+
+    async function bf7dLoadHistory() {
+
+        if (bf7dLoading) return;
+
+        bf7dLoading = true;
+
+        // Display cache immediately
+        const cached = bf7dReadCache();
+
+        if (cached.length) {
+            bf7dMergeEvents(cached);
+            console.log("7D chart loaded from cache:", cached.length);
+        }
+
+        try {
+
+            const latestBlock =
+                await bfChartProvider.getBlockNumber();
+
+            const fromBlock = Math.max(
+                0,
+                latestBlock - BF7D_BLOCKS
+            );
+
+            // First try efficient snapshot event
+            let logs = await bf7dScanLogs(
+                fromBlock,
+                latestBlock,
+                bf7dSnapshotTopic
+            );
+
+            let freshEvents = [];
+
+            if (logs.length > 0) {
+
+                freshEvents = logs.map(log => {
+
+                    const parsed =
+                        bf7dSnapshotInterface.parseLog(log);
+
+                    return {
+                        time: Number(parsed.args.timestamp) * 1000,
+                        price: bfFormatPrice(parsed.args.price),
+                        txHash: log.transactionHash,
+                        logIndex: log.logIndex
+                    };
+                });
+
+            } else {
+
+                // Fallback for contracts without snapshot events
+                const filter =
+                    bfChartContract.filters.PriceUpdated();
+
+                logs = await bf7dScanLogs(
+                    fromBlock,
+                    latestBlock,
+                    filter.topics[0]
+                );
+
+                const timestamps =
+                    await bf7dGetBlockTimes(logs);
+
+                freshEvents = logs.map(log => {
+
+                    const parsed =
+                        bfChartContract.interface.parseLog(log);
+
+                    return {
+                        time: timestamps[log.blockNumber],
+                        price: bfFormatPrice(parsed.args.newPrice),
+                        txHash: log.transactionHash,
+                        logIndex: log.logIndex
+                    };
+                });
+            }
+
+            // Save latest 7-day history
+            const merged = new Map();
+
+            [...cached, ...freshEvents].forEach(item => {
+
+                const key = item.txHash && item.logIndex !== undefined
+                    ? item.txHash + "_" + item.logIndex
+                    : item.time + "_" + item.price;
+
+                merged.set(key, item);
+            });
+
+            const allEvents = Array.from(merged.values())
+                .filter(item =>
+                    item.time >= Date.now() - BF7D_RANGE * 1000
+                )
+                .sort((a, b) => a.time - b.time);
+
+            bf7dSaveCache(allEvents);
+
+            bf7dMergeEvents(allEvents);
+
+            console.log(
+                "7D history fetched:",
+                freshEvents.length,
+                "events"
+            );
+
+        } catch (error) {
+
+            console.error("7D history fetch error:", error);
+
+        } finally {
+
+            bf7dLoading = false;
+        }
+    }
+
+
+    /* ---------- INITIALIZE ---------- */
+
+    function bf7dInit() {
+
+        bf7dAddButton();
+
+    }
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            bf7dInit
+        );
+
+    } else {
+
+        bf7dInit();
+    }
+
+})();
