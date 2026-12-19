@@ -473,43 +473,91 @@ if (document.readyState === "loading") {
    Add after existing chart JS
 ============================================ */
 
+            
+       /* ============================================
+   BIGFUND - FAST 7 DAY PRICE CHART
+   TradePriceSnapshot Only
+   LocalStorage + Incremental Fetch
+============================================ */
+
 (function () {
 
-    const BF7D_CACHE_KEY = "bigfund_7day_chart_cache_v1";
-    const BF7D_RANGE = 604800;
-    const BF7D_BLOCKS = 302400;
-    const BF7D_CHUNK = 5000;
-    const BF7D_WORKERS = 3;
+    const CACHE_KEY = "bigfund_7day_v2";
+    const RANGE = 604800;
+    const BLOCKS_7D = 302400;
+    const CHUNK = 5000;
+    const WORKERS = 3;
 
-    let bf7dLoading = false;
+    let loading = false;
+    const seen = new Set();
 
-    // Separate event interface
-    const bf7dSnapshotInterface = new ethers.utils.Interface([
+    const snapshotABI = [
         "event TradePriceSnapshot(uint256 price,uint256 timestamp)"
-    ]);
+    ];
 
-    const bf7dSnapshotTopic =
-        bf7dSnapshotInterface.getEventTopic("TradePriceSnapshot");
+    const snapshotContract = new ethers.Contract(
+        BF_CHART_ADDRESS,
+        snapshotABI,
+        bfChartProvider
+    );
+
+    const snapshotTopic =
+        snapshotContract.interface.getEventTopic(
+            "TradePriceSnapshot"
+        );
 
 
-    /* ---------- ADD 7D BUTTON ---------- */
+    /* ---------- CACHE ---------- */
 
-    function bf7dAddButton() {
+    function readCache() {
+
+        try {
+            return JSON.parse(
+                localStorage.getItem(CACHE_KEY)
+            ) || null;
+
+        } catch (e) {
+            return null;
+        }
+    }
+
+
+    function saveCache(data) {
+
+        try {
+            localStorage.setItem(
+                CACHE_KEY,
+                JSON.stringify(data)
+            );
+        } catch (e) {
+            console.warn("7D cache save error:", e);
+        }
+    }
+
+
+    /* ---------- ADD 1W BUTTON ---------- */
+
+    function addButton() {
 
         const container =
             document.querySelector(".bf-timeframes");
 
-        if (!container || document.getElementById("bf7dButton")) return;
+        if (!container) return;
 
-        const button = document.createElement("button");
+        let button = document.getElementById("bf7dButton");
 
-        button.type = "button";
-        button.id = "bf7dButton";
-        button.className = "bf-tf";
-        button.dataset.range = BF7D_RANGE;
-        button.textContent = "1W";
+        if (!button) {
 
-        container.appendChild(button);
+            button = document.createElement("button");
+
+            button.id = "bf7dButton";
+            button.type = "button";
+            button.className = "bf-tf";
+            button.textContent = "1W";
+            button.dataset.range = RANGE;
+
+            container.appendChild(button);
+        }
 
         button.addEventListener("click", function () {
 
@@ -519,164 +567,94 @@ if (document.readyState === "loading") {
 
             button.classList.add("active");
 
-            bfChartRange = BF7D_RANGE;
+            bfChartRange = RANGE;
 
-            bf7dLoadHistory();
+            bfRenderChart();
+            loadHistory();
         });
     }
 
 
-    /* ---------- READ LOCAL CACHE ---------- */
+    /* ---------- ADD EVENT ---------- */
 
-    function bf7dReadCache() {
+    function addEvents(events) {
 
-        try {
+        events.forEach(item => {
 
-            const saved = localStorage.getItem(BF7D_CACHE_KEY);
+            const key = item.txHash + "_" + item.logIndex;
 
-            if (!saved) return [];
+            if (seen.has(key)) return;
 
-            const data = JSON.parse(saved);
+            seen.add(key);
 
-            if (!Array.isArray(data)) return [];
-
-            return data;
-
-        } catch (error) {
-
-            console.warn("7D cache read error:", error);
-
-            return [];
-        }
-    }
-
-
-    /* ---------- SAVE LOCAL CACHE ---------- */
-
-    function bf7dSaveCache(events) {
-
-        try {
-
-            const cutoff = Date.now() - BF7D_RANGE * 1000;
-
-            const clean = events
-                .filter(item => item.time >= cutoff)
-                .sort((a, b) => a.time - b.time);
-
-            localStorage.setItem(
-                BF7D_CACHE_KEY,
-                JSON.stringify(clean)
-            );
-
-        } catch (error) {
-
-            console.warn("7D cache save error:", error);
-        }
-    }
-
-
-    /* ---------- MERGE CHART DATA ---------- */
-
-    function bf7dMergeEvents(events) {
-
-        const map = new Map();
-
-        [...bfChartEvents, ...events].forEach(item => {
-
-            const key = item.time + "_" + item.price;
-
-            map.set(key, item);
+            bfChartEvents.push(item);
         });
 
-        bfChartEvents = Array.from(map.values())
-            .sort((a, b) => a.time - b.time);
-
-        bfRenderChart();
+        bfChartEvents.sort((a, b) => a.time - b.time);
     }
 
 
     /* ---------- SAFE LOG FETCH ---------- */
 
-    async function bf7dGetLogs(fromBlock, toBlock, topic) {
+    async function getLogs(from, to) {
 
         try {
 
             return await bfChartProvider.getLogs({
                 address: BF_CHART_ADDRESS,
-                topics: [topic],
-                fromBlock,
-                toBlock
+                topics: [snapshotTopic],
+                fromBlock: from,
+                toBlock: to
             });
 
         } catch (error) {
 
-            if (fromBlock >= toBlock) throw error;
+            if (from >= to) throw error;
 
-            const middle = Math.floor(
-                (fromBlock + toBlock) / 2
-            );
+            const middle = Math.floor((from + to) / 2);
 
-            const first = await bf7dGetLogs(
-                fromBlock,
-                middle,
-                topic
-            );
-
-            const second = await bf7dGetLogs(
-                middle + 1,
-                toBlock,
-                topic
-            );
+            const first = await getLogs(from, middle);
+            const second = await getLogs(middle + 1, to);
 
             return [...first, ...second];
         }
     }
 
 
-    /* ---------- PARALLEL BLOCK SCAN ---------- */
+    /* ---------- PARALLEL SCAN ---------- */
 
-    async function bf7dScanLogs(fromBlock, latestBlock, topic) {
+    async function scanLogs(from, to) {
 
         const ranges = [];
 
-        for (
-            let start = fromBlock;
-            start <= latestBlock;
-            start += BF7D_CHUNK
-        ) {
+        for (let start = from; start <= to; start += CHUNK) {
 
             ranges.push({
                 from: start,
-                to: Math.min(
-                    start + BF7D_CHUNK - 1,
-                    latestBlock
-                )
+                to: Math.min(start + CHUNK - 1, to)
             });
         }
 
         const results = new Array(ranges.length);
 
-        let nextIndex = 0;
+        let index = 0;
 
         async function worker() {
 
-            while (nextIndex < ranges.length) {
+            while (index < ranges.length) {
 
-                const index = nextIndex++;
+                const i = index++;
 
-                const range = ranges[index];
-
-                results[index] = await bf7dGetLogs(
-                    range.from,
-                    range.to,
-                    topic
+                results[i] = await getLogs(
+                    ranges[i].from,
+                    ranges[i].to
                 );
             }
         }
 
         await Promise.all(
             Array.from(
-                { length: Math.min(BF7D_WORKERS, ranges.length) },
+                { length: Math.min(WORKERS, ranges.length) },
                 () => worker()
             )
         );
@@ -685,174 +663,187 @@ if (document.readyState === "loading") {
     }
 
 
-    /* ---------- FALLBACK TIMESTAMPS ---------- */
-
-    async function bf7dGetBlockTimes(logs) {
-
-        const blocks = [
-            ...new Set(logs.map(log => log.blockNumber))
-        ];
-
-        const times = {};
-
-        let index = 0;
-
-        async function worker() {
-
-            while (index < blocks.length) {
-
-                const blockNumber = blocks[index++];
-
-                times[blockNumber] =
-                    await bfGetBlockTime(blockNumber);
-            }
-        }
-
-        await Promise.all(
-            Array.from(
-                { length: Math.min(8, blocks.length) },
-                () => worker()
-            )
-        );
-
-        return times;
-    }
-
-
     /* ---------- LOAD 7 DAY HISTORY ---------- */
 
-    async function bf7dLoadHistory() {
+    async function loadHistory() {
 
-        if (bf7dLoading) return;
+        if (loading) return;
 
-        bf7dLoading = true;
-
-        // Display cache immediately
-        const cached = bf7dReadCache();
-
-        if (cached.length) {
-            bf7dMergeEvents(cached);
-            console.log("7D chart loaded from cache:", cached.length);
-        }
+        loading = true;
 
         try {
 
             const latestBlock =
                 await bfChartProvider.getBlockNumber();
 
-            const fromBlock = Math.max(
+            const startBlock = Math.max(
                 0,
-                latestBlock - BF7D_BLOCKS
+                latestBlock - BLOCKS_7D
             );
 
-            // First try efficient snapshot event
-            let logs = await bf7dScanLogs(
-                fromBlock,
-                latestBlock,
-                bf7dSnapshotTopic
-            );
+            const cache = readCache();
 
-            let freshEvents = [];
+            // Use cache if available
+            if (cache && Array.isArray(cache.events)) {
 
-            if (logs.length > 0) {
+                bfChartEvents = [];
 
-                freshEvents = logs.map(log => {
+                seen.clear();
 
-                    const parsed =
-                        bf7dSnapshotInterface.parseLog(log);
+                addEvents(cache.events);
 
-                    return {
-                        time: Number(parsed.args.timestamp) * 1000,
-                        price: bfFormatPrice(parsed.args.price),
-                        txHash: log.transactionHash,
-                        logIndex: log.logIndex
-                    };
-                });
-
-            } else {
-
-                // Fallback for contracts without snapshot events
-                const filter =
-                    bfChartContract.filters.PriceUpdated();
-
-                logs = await bf7dScanLogs(
-                    fromBlock,
-                    latestBlock,
-                    filter.topics[0]
-                );
-
-                const timestamps =
-                    await bf7dGetBlockTimes(logs);
-
-                freshEvents = logs.map(log => {
-
-                    const parsed =
-                        bfChartContract.interface.parseLog(log);
-
-                    return {
-                        time: timestamps[log.blockNumber],
-                        price: bfFormatPrice(parsed.args.newPrice),
-                        txHash: log.transactionHash,
-                        logIndex: log.logIndex
-                    };
-                });
+                bfRenderChart();
             }
 
-            // Save latest 7-day history
-            const merged = new Map();
+            // Fetch only missing blocks when possible
+            let fromBlock = startBlock;
 
-            [...cached, ...freshEvents].forEach(item => {
+            if (
+                cache &&
+                Number.isFinite(cache.lastBlock) &&
+                cache.lastBlock >= startBlock &&
+                cache.lastBlock < latestBlock
+            ) {
+                fromBlock = cache.lastBlock + 1;
+            }
 
-                const key = item.time + "_" + item.price;
+            if (fromBlock > latestBlock) {
+                return;
+            }
 
-                merged.set(key, item);
+            const logs = await scanLogs(
+                fromBlock,
+                latestBlock
+            );
+
+            const freshEvents = logs.map(log => {
+
+                const parsed =
+                    snapshotContract.interface.parseLog(log);
+
+                return {
+                    time: parsed.args.timestamp.toNumber() * 1000,
+                    price: bfFormatPrice(parsed.args.price),
+                    txHash: log.transactionHash,
+                    logIndex: log.logIndex
+                };
             });
 
-            const allEvents = Array.from(merged.values())
-                .filter(item =>
-                    item.time >= Date.now() - BF7D_RANGE * 1000
-                )
-                .sort((a, b) => a.time - b.time);
+            addEvents(freshEvents);
 
-            bf7dSaveCache(allEvents);
+            // Keep only last 7 days
+            const cutoff = Date.now() - RANGE * 1000;
 
-            bf7dMergeEvents(allEvents);
+            bfChartEvents = bfChartEvents.filter(
+                item => item.time >= cutoff
+            );
+
+            bfRenderChart();
+
+            saveCache({
+                events: bfChartEvents,
+                lastBlock: latestBlock
+            });
 
             console.log(
-                "7D history fetched:",
-                freshEvents.length,
-                "events"
+                "7D history loaded:",
+                bfChartEvents.length
             );
 
         } catch (error) {
 
-            console.error("7D history fetch error:", error);
+            console.error("7D chart error:", error);
 
         } finally {
 
-            bf7dLoading = false;
+            loading = false;
         }
     }
 
 
-    /* ---------- INITIALIZE ---------- */
+    /* ---------- LIVE SNAPSHOT ---------- */
 
-    function bf7dInit() {
+    snapshotContract.on(
+        "TradePriceSnapshot",
+        (priceValue, timestamp, event) => {
 
-        bf7dAddButton();
+            const price = bfFormatPrice(priceValue);
 
+            const item = {
+                time: timestamp.toNumber() * 1000,
+                price: price,
+                txHash: event.transactionHash,
+                logIndex: event.logIndex
+            };
+
+            addEvents([item]);
+
+            const priceElement =
+                document.getElementById("bfPrice");
+
+            if (priceElement) {
+                priceElement.textContent =
+                    "$" + price.toFixed(6);
+            }
+
+            bfRenderChart();
+
+            const cache = readCache() || {};
+
+            saveCache({
+                events: bfChartEvents,
+                lastBlock: Math.max(
+                    cache.lastBlock || 0,
+                    event.blockNumber
+                )
+            });
+        }
+    );
+
+
+    /* ---------- START ---------- */
+
+    function init() {
+
+        bfChartRange = RANGE;
+
+        addButton();
+
+        const button = document.getElementById("bf7dButton");
+
+        if (button) {
+            document.querySelectorAll(".bf-tf").forEach(btn => {
+                btn.classList.remove("active");
+            });
+
+            button.classList.add("active");
+        }
+
+        // Show cached chart immediately
+        const cache = readCache();
+
+        if (cache && Array.isArray(cache.events)) {
+
+            bfChartEvents = [];
+
+            seen.clear();
+
+            addEvents(cache.events);
+
+            bfRenderChart();
+        }
+
+        loadHistory();
     }
+
 
     if (document.readyState === "loading") {
 
-        document.addEventListener(
-            "DOMContentLoaded",
-            bf7dInit
-        );
+        document.addEventListener("DOMContentLoaded", init);
 
     } else {
 
-        bf7dInit();
+        init();
     }
 
-})();
+})();                 
