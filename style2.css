@@ -1682,3 +1682,109 @@ input:focus,select:focus,textarea:focus {
     color: #ffe7a8 !important;
     border: 1px solid #a98746 !important;
 }
+
+
+
+
+
+
+/* =====================================
+   BIGFUND PREMIUM LIVE PRICE CHART
+===================================== */
+
+.bf-price-chart {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 16px 0;
+    padding: 12px;
+    background: #0b111a;
+    border: 1px solid #303747;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.bf-chart-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 13px;
+    color: #aab3c0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+}
+
+.bf-live-indicator {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #d9b75b;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+}
+
+.bf-live-indicator i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d9b75b;
+    display: inline-block;
+}
+
+.bf-timeframes {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 12px;
+}
+
+.bf-timeframes .bf-tf {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 3px;
+    border: 1px solid #303747;
+    border-radius: 6px;
+    background: #111925;
+    color: #aab3c0;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.bf-timeframes .bf-tf.active {
+    background: #d9b75b;
+    border-color: #d9b75b;
+    color: #10141a;
+}
+
+.bf-chart-container {
+    position: relative;
+    width: 100%;
+    height: 155px;
+}
+
+#bfPriceChart {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.bf-chart-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 9px;
+    border-top: 1px solid #252e3a;
+    color: #8792a1;
+    font-size: 10px;
+}
+
+@media (max-width: 480px) {
+    .bf-price-chart {
+        padding: 10px;
+    }
+
+    .bf-chart-container {
+        height: 140px;
+    }
+}
