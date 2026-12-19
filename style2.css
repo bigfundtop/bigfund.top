@@ -1316,7 +1316,7 @@ input:focus,select:focus,textarea:focus {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-bottom: 5px;
+  margin-bottom: 15px;
 }
 
 .bf-dex-top small {
