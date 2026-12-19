@@ -1237,7 +1237,7 @@ input:focus,select:focus,textarea:focus {
 .bigfund-logo {
     width: 140px !important;       /* Logo size reduce */
     max-height: 60px !important;
-    margin: 8px auto 5px !important;
+    margin: 0px auto 5px !important;
 }
 
 .user-profile-row {
