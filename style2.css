@@ -1674,3 +1674,4 @@ input:focus,select:focus,textarea:focus {
 }
 
 
+.my-menu button[onclick="connectWallet()"] { color: #17140d !important; }
