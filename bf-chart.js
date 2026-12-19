@@ -19,8 +19,6 @@ const BF_HISTORY_BLOCKS = 350000;
 
 const BF_CHUNK_SIZE = 3000;
 const BF_CONCURRENCY = 4;
-
-// First load: fetch latest blocks first for quick chart display.
 const BF_RECENT_BLOCKS = 6000;
 
 const BF_CHART_ABI = [
@@ -146,7 +144,6 @@ function bfLoadLocalCache() {
         );
 
     } catch (error) {
-
         console.error("Cache read error:", error);
     }
 }
@@ -167,7 +164,6 @@ function bfSaveLocalCache() {
         );
 
     } catch (error) {
-
         console.error("Cache save error:", error);
     }
 }
@@ -190,6 +186,11 @@ function bfCreateChart() {
     if (bfPriceChart) {
         bfPriceChart.destroy();
     }
+
+    // FULL RESPONSIVE WIDTH
+    canvas.style.width = "100%";
+    canvas.style.maxWidth = "100%";
+    canvas.style.display = "block";
 
     bfPriceChart = new Chart(canvas, {
 
@@ -231,6 +232,10 @@ function bfCreateChart() {
 
             normalized: false,
 
+            layout: {
+                padding: 0
+            },
+
             interaction: {
                 intersect: false,
                 mode: "index"
@@ -268,6 +273,8 @@ function bfCreateChart() {
                 x: {
 
                     type: "category",
+
+                    offset: true,
 
                     grid: {
                         display: false
@@ -511,7 +518,6 @@ async function bfLoadPriceHistory() {
             latestBlock - BF_HISTORY_BLOCKS
         );
 
-        // Resume cached history with a small overlap.
         const startBlock = Math.max(
             historyStart,
             bfLastScannedBlock > 0
@@ -519,7 +525,6 @@ async function bfLoadPriceHistory() {
                 : historyStart
         );
 
-        // First fetch recent blocks.
         const recentStart = Math.max(
             startBlock,
             latestBlock - BF_RECENT_BLOCKS
@@ -532,7 +537,6 @@ async function bfLoadPriceHistory() {
 
         bfMergeEvents(recentEvents);
 
-        // Show recent chart immediately.
         bfSaveLocalCache();
 
         bfRenderChart();
@@ -542,7 +546,6 @@ async function bfLoadPriceHistory() {
             recentEvents.length
         );
 
-        // Then fetch older 7-day history in background.
         if (startBlock < recentStart) {
 
             const olderEvents = await bfFetchRange(
@@ -558,7 +561,6 @@ async function bfLoadPriceHistory() {
             );
         }
 
-        // Mark scan complete only after successful fetch.
         bfLastScannedBlock = Math.max(
             bfLastScannedBlock,
             latestBlock
@@ -737,27 +739,20 @@ function bfStartPriceChart() {
 
     bfChartStarted = true;
 
-    // 1. Create chart.
     bfCreateChart();
 
-    // 2. Bind timeframe buttons.
     bfBindTimeframes();
 
-    // 3. Load cache and display immediately.
     bfLoadLocalCache();
 
     bfRenderChart();
 
-    // 4. Start live price listener.
     bfListenPriceUpdates();
 
-    // 5. Load current price independently.
     bfLoadCurrentPrice();
 
-    // 6. Fetch recent and older history.
     bfLoadPriceHistory();
 
-    // 7. Refresh current price every 20 seconds.
     bfPriceRefreshTimer = setInterval(
         bfLoadCurrentPrice,
         20000
