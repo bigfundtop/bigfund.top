@@ -1,8 +1,8 @@
 
 /* =====================================================
-   BIGFUND DEX - FAST LIVE PRICE CHART
+   BIGFUND DEX - ULTRA FAST LIVE PRICE CHART
    Polygon | Ethers.js 5.7.2 | Chart.js
-   1 Week History | LocalStorage | Live Updates
+   7 Day History | Instant Cache | Live Event Updates
 ===================================================== */
 
 const BF_CHART_ADDRESS =
@@ -11,17 +11,19 @@ const BF_CHART_ADDRESS =
 const BF_RPC =
 "https://polygon-bor-rpc.publicnode.com";
 
-const BF_CACHE_KEY = "bigfund_price_history_v2";
+const BF_CACHE_KEY = "bigfund_price_history_v3";
 
 const BF_HISTORY_DAYS = 7;
-const BF_HISTORY_MS = BF_HISTORY_DAYS * 24 * 60 * 60 * 1000;
+const BF_HISTORY_MS =
+    BF_HISTORY_DAYS * 86400000;
 
-// Approximate Polygon blocks for 7 days.
-// Extra buffer is fetched; timestamps filter the exact 7 days.
 const BF_HISTORY_BLOCKS = 350000;
 
 const BF_CHUNK_SIZE = 3000;
-const BF_CONCURRENCY = 3;
+const BF_CONCURRENCY = 5;
+
+const BF_CACHE_SAVE_DELAY = 2000;
+const BF_SYNC_INTERVAL = 60000;
 
 const BF_CHART_ABI = [
     "function usdPrice() view returns(uint256)",
@@ -30,26 +32,50 @@ const BF_CHART_ABI = [
 
 
 /* =====================================================
-   PROVIDER + CONTRACT
+   PROVIDER
 ===================================================== */
 
-const bfChartProvider = new ethers.providers.JsonRpcProvider(BF_RPC);
+const bfChartProvider =
+    new ethers.providers.JsonRpcProvider(BF_RPC);
 
-const bfChartContract = new ethers.Contract(
-    BF_CHART_ADDRESS,
-    BF_CHART_ABI,
-    bfChartProvider
-);
+const bfChartContract =
+    new ethers.Contract(
+        BF_CHART_ADDRESS,
+        BF_CHART_ABI,
+        bfChartProvider
+    );
+
+const BF_EVENT_TOPIC =
+    bfChartContract.interface.getEventTopic(
+        "TradePriceSnapshot"
+    );
+
+
+/* =====================================================
+   STATE
+===================================================== */
 
 let bfPriceChart = null;
+
 let bfChartEvents = [];
 
+let bfEventMap = new Map();
+
 let bfChartRange = 604800;
+
 let bfChartStarted = false;
+
 let bfLastScannedBlock = 0;
+
 let bfCurrentPrice = null;
 
 let bfHistoryLoading = false;
+
+let bfCacheSaveTimer = null;
+
+let bfSyncTimer = null;
+
+let bfRenderPending = false;
 
 
 /* =====================================================
@@ -57,126 +83,192 @@ let bfHistoryLoading = false;
 ===================================================== */
 
 function bfFormatPrice(price) {
-    return Number(ethers.utils.formatUnits(price, 6));
-}
 
-
-/* =====================================================
-   EVENT ID - PREVENT DUPLICATES
-===================================================== */
-
-function bfEventId(item) {
-    return item.txHash + "_" + item.logIndex;
-}
-
-
-function bfMergeEvents(newEvents) {
-
-    const map = new Map();
-
-    bfChartEvents.forEach(item => {
-        map.set(bfEventId(item), item);
-    });
-
-    newEvents.forEach(item => {
-        map.set(bfEventId(item), item);
-    });
-
-    bfChartEvents = Array.from(map.values())
-        .sort((a, b) => a.time - b.time);
-
-    bfPruneEvents();
-}
-
-
-/* =====================================================
-   KEEP ONLY LAST 7 DAYS
-===================================================== */
-
-function bfPruneEvents() {
-
-    const cutoff = Date.now() - BF_HISTORY_MS;
-
-    bfChartEvents = bfChartEvents.filter(
-        item => item.time >= cutoff
+    return Number(
+        ethers.utils.formatUnits(price, 6)
     );
 }
 
 
 /* =====================================================
-   LOCAL STORAGE
+   EVENT ID
+===================================================== */
+
+function bfEventId(item) {
+
+    return item.txHash + "_" + item.logIndex;
+}
+
+
+/* =====================================================
+   MERGE EVENTS
+===================================================== */
+
+function bfMergeEvents(events) {
+
+    let changed = false;
+
+    for (const item of events) {
+
+        const id = bfEventId(item);
+
+        if (!bfEventMap.has(id)) {
+
+            bfEventMap.set(id, item);
+
+            bfChartEvents.push(item);
+
+            changed = true;
+        }
+    }
+
+    if (!changed) return false;
+
+    bfChartEvents.sort(
+        (a, b) => a.time - b.time
+    );
+
+    bfPruneEvents();
+
+    return true;
+}
+
+
+/* =====================================================
+   PRUNE OLD EVENTS
+===================================================== */
+
+function bfPruneEvents() {
+
+    const cutoff =
+        Date.now() - BF_HISTORY_MS;
+
+    bfChartEvents =
+        bfChartEvents.filter(
+            item => item.time >= cutoff
+        );
+
+    bfEventMap = new Map();
+
+    for (const item of bfChartEvents) {
+
+        bfEventMap.set(
+            bfEventId(item),
+            item
+        );
+    }
+}
+
+
+/* =====================================================
+   LOAD CACHE
 ===================================================== */
 
 function bfLoadLocalCache() {
 
     try {
 
-        const saved = localStorage.getItem(BF_CACHE_KEY);
+        const saved =
+            localStorage.getItem(BF_CACHE_KEY);
 
         if (!saved) return;
 
         const cache = JSON.parse(saved);
 
-        if (!cache || !Array.isArray(cache.events)) return;
+        if (!Array.isArray(cache.events)) return;
 
         bfChartEvents = cache.events.filter(item =>
+
             Number.isFinite(item.time) &&
             Number.isFinite(item.price) &&
             item.txHash &&
             item.logIndex !== undefined
+
         );
 
-        bfLastScannedBlock = Number(cache.lastBlock) || 0;
+        bfLastScannedBlock =
+            Number(cache.lastBlock) || 0;
+
+        bfChartEvents.sort(
+            (a, b) => a.time - b.time
+        );
 
         bfPruneEvents();
 
         console.log(
-            "BIGFUND cached events:",
+            "BIGFUND cache loaded:",
             bfChartEvents.length
         );
 
     } catch (error) {
 
-        console.error("Cache read error:", error);
-    }
-}
-
-
-function bfSaveLocalCache() {
-
-    try {
-
-        bfPruneEvents();
-
-        localStorage.setItem(
-            BF_CACHE_KEY,
-            JSON.stringify({
-                lastBlock: bfLastScannedBlock,
-                events: bfChartEvents
-            })
+        console.error(
+            "Cache loading error:",
+            error
         );
-
-    } catch (error) {
-
-        console.error("Cache save error:", error);
     }
 }
 
 
 /* =====================================================
+   SAVE CACHE - DEBOUNCED
+===================================================== */
+
+function bfSaveLocalCache() {
+
+    clearTimeout(bfCacheSaveTimer);
+
+    bfCacheSaveTimer = setTimeout(() => {
+
+        try {
+
+            localStorage.setItem(
+                BF_CACHE_KEY,
+
+                JSON.stringify({
+
+                    lastBlock:
+                        bfLastScannedBlock,
+
+                    events:
+                        bfChartEvents
+
+                })
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Cache save error:",
+                error
+            );
+        }
+
+    }, BF_CACHE_SAVE_DELAY);
+}
+
+
+/* =====================================================
    CHART INITIALIZATION
+   ORIGINAL DESIGN PRESERVED
 ===================================================== */
 
 function bfCreateChart() {
 
-    const canvas = document.getElementById("bfPriceChart");
+    const canvas =
+        document.getElementById("bfPriceChart");
 
     if (!canvas || typeof Chart === "undefined") {
-        console.error("Chart canvas or Chart.js missing.");
+
+        console.error(
+            "Chart canvas or Chart.js missing."
+        );
+
         return;
     }
 
     if (bfPriceChart) {
+
         bfPriceChart.destroy();
     }
 
@@ -185,16 +277,19 @@ function bfCreateChart() {
         type: "line",
 
         data: {
+
             labels: [],
 
             datasets: [{
+
                 label: "BIG Price",
 
                 data: [],
 
                 borderColor: "#d9b75b",
 
-                backgroundColor: "rgba(217,183,91,0.10)",
+                backgroundColor:
+                    "rgba(217,183,91,0.10)",
 
                 borderWidth: 2,
 
@@ -207,6 +302,7 @@ function bfCreateChart() {
                 tension: 0.15,
 
                 fill: true
+
             }]
         },
 
@@ -221,27 +317,43 @@ function bfCreateChart() {
             normalized: true,
 
             interaction: {
+
                 intersect: false,
+
                 mode: "index"
+
             },
 
             plugins: {
 
                 legend: {
+
                     display: false
+
                 },
 
                 tooltip: {
+
                     displayColors: false,
 
                     callbacks: {
+
                         title: context => {
-                            const item = context[0].raw;
-                            return new Date(item.time).toLocaleString();
+
+                            const item =
+                                context[0].raw;
+
+                            return new Date(
+                                item.time
+                            ).toLocaleString();
+
                         },
 
                         label: context =>
-                            "BIG Price: $" + context.parsed.y.toFixed(6)
+
+                            "BIG Price: $" +
+                            context.parsed.y.toFixed(6)
+
                     }
                 }
             },
@@ -249,31 +361,46 @@ function bfCreateChart() {
             scales: {
 
                 x: {
+
                     type: "category",
 
                     grid: {
+
                         display: false
+
                     },
 
                     ticks: {
+
                         color: "#999",
+
                         maxTicksLimit: 7,
+
                         maxRotation: 0
+
                     }
                 },
 
                 y: {
+
                     position: "right",
 
                     grid: {
-                        color: "rgba(255,255,255,0.07)"
+
+                        color:
+                            "rgba(255,255,255,0.07)"
+
                     },
 
                     ticks: {
+
                         color: "#aaa",
 
                         callback: value =>
-                            "$" + Number(value).toFixed(4)
+
+                            "$" +
+                            Number(value).toFixed(4)
+
                     }
                 }
             }
@@ -283,55 +410,82 @@ function bfCreateChart() {
 
 
 /* =====================================================
-   RENDER CHART
+   FAST RENDER
 ===================================================== */
 
 function bfRenderChart() {
 
     if (!bfPriceChart) return;
 
-    const cutoff = Date.now() - (bfChartRange * 1000);
+    const cutoff =
+        Date.now() - bfChartRange * 1000;
 
-    let events = bfChartEvents.filter(
+    const events = bfChartEvents.filter(
         item => item.time >= cutoff
     );
 
-    events.sort((a, b) => a.time - b.time);
+    const labels = [];
 
-    const labels = events.map(item => {
+    const points = [];
+
+    for (const item of events) {
 
         const date = new Date(item.time);
 
+        let label;
+
         if (bfChartRange <= 3600) {
-            return date.toLocaleTimeString([], {
+
+            label = date.toLocaleTimeString([], {
+
                 hour: "2-digit",
+
                 minute: "2-digit",
+
                 second: "2-digit"
-            });
-        }
 
-        if (bfChartRange <= 86400) {
-            return date.toLocaleTimeString([], {
+            });
+
+        } else if (bfChartRange <= 86400) {
+
+            label = date.toLocaleTimeString([], {
+
                 hour: "2-digit",
+
                 minute: "2-digit"
+
+            });
+
+        } else {
+
+            label = date.toLocaleString([], {
+
+                month: "short",
+
+                day: "numeric",
+
+                hour: "2-digit",
+
+                minute: "2-digit"
+
             });
         }
 
-        return date.toLocaleString([], {
-            month: "short",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-    });
+        labels.push(label);
 
-    const points = events.map(item => ({
-        x: labels[events.indexOf(item)],
-        y: item.price,
-        time: item.time
-    }));
+        points.push({
+
+            x: label,
+
+            y: item.price,
+
+            time: item.time
+
+        });
+    }
 
     bfPriceChart.data.labels = labels;
+
     bfPriceChart.data.datasets[0].data = points;
 
     bfPriceChart.update("none");
@@ -339,10 +493,33 @@ function bfRenderChart() {
 
 
 /* =====================================================
+   SCHEDULE RENDER
+===================================================== */
+
+function bfScheduleRender() {
+
+    if (bfRenderPending) return;
+
+    bfRenderPending = true;
+
+    requestAnimationFrame(() => {
+
+        bfRenderPending = false;
+
+        bfRenderChart();
+
+    });
+}
+
+
+/* =====================================================
    GET LOGS WITH RETRY
 ===================================================== */
 
-async function bfGetLogsChunk(fromBlock, toBlock) {
+async function bfGetLogsChunk(
+    fromBlock,
+    toBlock
+) {
 
     for (let attempt = 1; attempt <= 3; attempt++) {
 
@@ -352,14 +529,12 @@ async function bfGetLogsChunk(fromBlock, toBlock) {
 
                 address: BF_CHART_ADDRESS,
 
-                topics: [
-                    bfChartContract.interface.getEventTopic(
-                        "TradePriceSnapshot"
-                    )
-                ],
+                topics: [BF_EVENT_TOPIC],
 
                 fromBlock,
+
                 toBlock
+
             });
 
         } catch (error) {
@@ -374,7 +549,7 @@ async function bfGetLogsChunk(fromBlock, toBlock) {
             if (attempt === 3) throw error;
 
             await new Promise(resolve =>
-                setTimeout(resolve, attempt * 700)
+                setTimeout(resolve, attempt * 500)
             );
         }
     }
@@ -384,7 +559,54 @@ async function bfGetLogsChunk(fromBlock, toBlock) {
 
 
 /* =====================================================
-   FETCH 7 DAY PRICE HISTORY
+   PARSE LOGS
+===================================================== */
+
+function bfParseLogs(logs) {
+
+    const events = [];
+
+    for (const log of logs) {
+
+        try {
+
+            const parsed =
+                bfChartContract.interface.parseLog(log);
+
+            events.push({
+
+                time:
+                    Number(
+                        parsed.args.timestamp.toString()
+                    ) * 1000,
+
+                price:
+                    bfFormatPrice(parsed.args.price),
+
+                txHash:
+                    log.transactionHash,
+
+                logIndex:
+                    log.logIndex
+
+            });
+
+        } catch (error) {
+
+            console.warn(
+                "Invalid chart event:",
+                error
+            );
+        }
+    }
+
+    return events;
+}
+
+
+/* =====================================================
+   FETCH HISTORY
+   PARALLEL CHUNKS
 ===================================================== */
 
 async function bfLoadPriceHistory() {
@@ -399,16 +621,23 @@ async function bfLoadPriceHistory() {
             await bfChartProvider.getBlockNumber();
 
         const fromBlock = Math.max(
+
             0,
+
             latestBlock - BF_HISTORY_BLOCKS
+
         );
 
-        // Resume from cached scan position with small overlap.
         const startBlock = Math.max(
+
             fromBlock,
+
             bfLastScannedBlock > 0
-                ? bfLastScannedBlock - 20
+
+                ? bfLastScannedBlock - 100
+
                 : fromBlock
+
         );
 
         const chunks = [];
@@ -420,17 +649,26 @@ async function bfLoadPriceHistory() {
         ) {
 
             chunks.push({
+
                 fromBlock: start,
+
                 toBlock: Math.min(
+
                     start + BF_CHUNK_SIZE - 1,
+
                     latestBlock
+
                 )
+
             });
         }
 
-        const newEvents = [];
+        let changed = false;
 
-        // Fetch a few chunks simultaneously.
+        let highestCompletedBlock =
+            startBlock - 1;
+
+        // Parallel batch processing.
         for (
             let i = 0;
             i < chunks.length;
@@ -443,55 +681,67 @@ async function bfLoadPriceHistory() {
             );
 
             const results = await Promise.all(
+
                 batch.map(chunk =>
                     bfGetLogsChunk(
                         chunk.fromBlock,
                         chunk.toBlock
                     )
                 )
+
             );
 
-            results.forEach(logs => {
-                logs.forEach(log => {
+            for (let j = 0; j < results.length; j++) {
 
-                    const parsed =
-                        bfChartContract.interface.parseLog(log);
+                const events =
+                    bfParseLogs(results[j]);
 
-                    newEvents.push({
+                if (bfMergeEvents(events)) {
 
-                        time: Number(
-                            parsed.args.timestamp.toString()
-                        ) * 1000,
+                    changed = true;
+                }
 
-                        price: bfFormatPrice(parsed.args.price),
+                highestCompletedBlock =
+                    chunks[i + j].toBlock;
+            }
 
-                        txHash: log.transactionHash,
+            // Display newly fetched data immediately.
+            if (changed) {
 
-                        logIndex: log.logIndex
-                    });
-                });
-            });
+                bfScheduleRender();
+
+                bfSaveLocalCache();
+
+                changed = false;
+            }
         }
 
-        bfMergeEvents(newEvents);
-
         bfLastScannedBlock = Math.max(
+
             bfLastScannedBlock,
-            latestBlock
+
+            highestCompletedBlock
+
         );
+
+        bfPruneEvents();
 
         bfSaveLocalCache();
 
-        bfRenderChart();
+        bfScheduleRender();
 
         console.log(
-            "BIGFUND 7-day history loaded:",
-            bfChartEvents.length
+            "BIGFUND history synchronized:",
+            bfChartEvents.length,
+            "events"
         );
 
     } catch (error) {
 
-        console.error("History loading error:", error);
+        console.error(
+            "History loading error:",
+            error
+        );
 
     } finally {
 
@@ -508,30 +758,37 @@ async function bfLoadCurrentPrice() {
 
     try {
 
-        const price = await bfChartContract.usdPrice();
+        const price =
+            await bfChartContract.usdPrice();
 
-        bfCurrentPrice = bfFormatPrice(price);
+        bfCurrentPrice =
+            bfFormatPrice(price);
 
-        const priceElement =
+        const element =
             document.getElementById("bfPrice");
 
-        if (priceElement) {
+        if (element) {
 
-            priceElement.textContent =
+            element.textContent =
                 "$" + bfCurrentPrice.toFixed(6);
+
         }
 
         return bfCurrentPrice;
 
     } catch (error) {
 
-        console.error("Current price error:", error);
+        console.error(
+            "Current price error:",
+            error
+        );
     }
 }
 
 
 /* =====================================================
-   LIVE PRICE EVENTS
+   LIVE EVENT LISTENER
+   UPDATE IMMEDIATELY
 ===================================================== */
 
 function bfListenPriceUpdates() {
@@ -541,23 +798,28 @@ function bfListenPriceUpdates() {
     );
 
     bfChartContract.on(
+
         "TradePriceSnapshot",
 
         (newPrice, timestamp, event) => {
 
-            const price = bfFormatPrice(newPrice);
+            const price =
+                bfFormatPrice(newPrice);
 
             const time =
                 Number(timestamp.toString()) * 1000;
 
             bfCurrentPrice = price;
 
-            const priceElement =
+            // Update displayed price immediately.
+            const element =
                 document.getElementById("bfPrice");
 
-            if (priceElement) {
-                priceElement.textContent =
+            if (element) {
+
+                element.textContent =
                     "$" + price.toFixed(6);
+
             }
 
             const newEvent = {
@@ -566,27 +828,29 @@ function bfListenPriceUpdates() {
 
                 price,
 
-                txHash: event.transactionHash,
+                txHash:
+                    event.transactionHash,
 
-                logIndex: event.logIndex
+                logIndex:
+                    event.logIndex
+
             };
 
-            const exists = bfChartEvents.some(item =>
-                bfEventId(item) === bfEventId(newEvent)
-            );
+            // Prevent duplicates.
+            if (bfMergeEvents([newEvent])) {
 
-            if (!exists) {
-
-                bfMergeEvents([newEvent]);
+                bfScheduleRender();
 
                 bfSaveLocalCache();
-
-                bfRenderChart();
             }
 
-            console.log("BIG live price:", price);
+            console.log(
+                "BIG live price updated:",
+                price
+            );
         }
     );
+
 }
 
 
@@ -596,32 +860,38 @@ function bfListenPriceUpdates() {
 
 function bfBindTimeframes() {
 
-    document.querySelectorAll(".bf-tf").forEach(button => {
+    document.querySelectorAll(".bf-tf")
+        .forEach(button => {
 
-        button.addEventListener("click", () => {
+            button.addEventListener("click", () => {
 
-            document.querySelectorAll(".bf-tf")
-                .forEach(btn =>
-                    btn.classList.remove("active")
-                );
+                document.querySelectorAll(".bf-tf")
+                    .forEach(btn =>
+                        btn.classList.remove("active")
+                    );
 
-            button.classList.add("active");
+                button.classList.add("active");
 
-            bfChartRange = Number(button.dataset.range);
+                bfChartRange =
+                    Number(button.dataset.range);
 
-            bfRenderChart();
+                bfRenderChart();
+
+            });
+
         });
-    });
 
-    // Set 1W as default active button.
-    const weekButton = document.querySelector(
-        '.bf-tf[data-range="604800"]'
-    );
+    const weekButton =
+        document.querySelector(
+            '.bf-tf[data-range="604800"]'
+        );
 
     if (weekButton) {
 
         document.querySelectorAll(".bf-tf")
-            .forEach(btn => btn.classList.remove("active"));
+            .forEach(btn =>
+                btn.classList.remove("active")
+            );
 
         weekButton.classList.add("active");
     }
@@ -638,26 +908,42 @@ async function bfStartPriceChart() {
 
     bfChartStarted = true;
 
+    // 1. Create chart.
     bfCreateChart();
 
+    // 2. Bind timeframe buttons.
     bfBindTimeframes();
 
-    // 1. Read cached history immediately.
+    // 3. Load local cache immediately.
     bfLoadLocalCache();
 
+    // 4. Display cached chart immediately.
     bfRenderChart();
 
-    // 2. Start live listener.
+    // 5. Start live event listener.
     bfListenPriceUpdates();
 
-    // 3. Load current price.
+    // 6. Load current price.
     bfLoadCurrentPrice();
 
-    // 4. Fetch/update blockchain history in background.
+    // 7. Fetch blockchain history in background.
     bfLoadPriceHistory();
 
-    // 5. Refresh current price every 20 seconds.
-    setInterval(bfLoadCurrentPrice, 20000);
+    // 8. Refresh displayed price every 20 seconds.
+    setInterval(
+        bfLoadCurrentPrice,
+        20000
+    );
+
+    // 9. Recover missed events periodically.
+    bfSyncTimer = setInterval(
+        bfLoadPriceHistory,
+        BF_SYNC_INTERVAL
+    );
+
+    console.log(
+        "BIGFUND ultra-fast chart started."
+    );
 }
 
 
@@ -669,10 +955,12 @@ if (document.readyState === "loading") {
 
     document.addEventListener(
         "DOMContentLoaded",
-        bfStartPriceChart
+        bfStartPriceChart,
+        { once: true }
     );
 
 } else {
 
     bfStartPriceChart();
+
 }
