@@ -245,6 +245,38 @@ Connect Wallet
       <h2>BIG / USDT</h2>
       <p>Live price: <b id="bfPrice">$--</b></p>
     </div>
+
+    <!-- BIGFUND LIVE PRICE CHART -->
+<div class="bf-price-chart">
+
+    <div class="bf-chart-heading">
+        <span>PRICE MOVEMENT</span>
+        <span class="bf-live-indicator">
+            <i></i> LIVE
+        </span>
+    </div>
+
+    <div class="bf-timeframes">
+        <button type="button" class="bf-tf active" data-range="900">15M</button>
+        <button type="button" class="bf-tf" data-range="3600">1H</button>
+        <button type="button" class="bf-tf" data-range="14400">4H</button>
+        <button type="button" class="bf-tf" data-range="86400">1D</button>
+    </div>
+
+    <div class="bf-chart-container">
+        <canvas id="bfPriceChart"></canvas>
+    </div>
+
+    <div class="bf-chart-footer">
+        <span>BIG / USDT</span>
+        <span>Live market price</span>
+    </div>
+
+</div>
+
+<!-- Chart.js (add only once if not already loaded) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    
     <div class="bf-wallet-status">
       Wallet: <b id="bfWallet">Not Connected</b>
     </div>
