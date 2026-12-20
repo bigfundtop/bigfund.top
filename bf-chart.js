@@ -105,7 +105,8 @@ function bfCreateChart() {
         options: {
              layout: {
                  padding: {
-                     left: -25
+                     left: 0,
+                     right: 0
                  }
              },
 
