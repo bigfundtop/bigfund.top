@@ -103,6 +103,11 @@ function bfCreateChart() {
         },
 
         options: {
+             layout: {
+                 padding: {
+                     left: -25
+                 }
+             },
 
             responsive: true,
 
