@@ -132,6 +132,7 @@ function bfCreateChart() {
             scales: {
 
                 x: {
+                   offset: false,
                     grid: {
                         display: false
                     },
