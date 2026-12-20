@@ -230,10 +230,10 @@ async function bfLoadPriceHistory() {
         const latestBlock =
             await bfChartProvider.getBlockNumber();
 
-        // Last approximately 24 hours on Polygon
+        // Last approximately 7 days on Polygon
         const fromBlock = Math.max(
             0,
-            latestBlock - 43200
+            latestBlock - 302400
         );
 
         const filter =
@@ -487,7 +487,7 @@ if (document.readyState === "loading") {
 
 (function () {
 
-    const KEY = "bf_price_chart_cache_v1";
+    const KEY = "bf_price_chart_cache_v2";
 
     // Default 1 Day
     bfChartRange = 86400;
