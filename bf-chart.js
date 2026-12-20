@@ -26,7 +26,7 @@ const bfChartContract = new ethers.Contract(
 
 let bfPriceChart = null;
 let bfChartEvents = [];
-let bfChartRange = 900;
+let bfChartRange = 86400;
 let bfChartStarted = false;
 
 const bfBlockCache = {};
@@ -468,3 +468,48 @@ if (document.readyState === "loading") {
 
 
 
+/* ============================================
+   BIGFUND CHART - FAST CACHE
+============================================ */
+
+(function () {
+
+    const CACHE_KEY = "bf_price_chart_cache_v1";
+
+    // Default 1 Day
+    bfChartRange = 86400;
+
+    // Show cached chart immediately
+    try {
+        const cached = localStorage.getItem(CACHE_KEY);
+
+        if (cached) {
+            const data = JSON.parse(cached);
+
+            if (Array.isArray(data) && data.length) {
+                bfChartEvents = data;
+                bfRenderChart();
+            }
+        }
+    } catch (e) {
+        console.warn("Chart cache read error:", e);
+    }
+
+    // Save fresh history after loading
+    const originalLoad = bfLoadPriceHistory;
+
+    bfLoadPriceHistory = async function () {
+
+        await originalLoad();
+
+        try {
+            localStorage.setItem(
+                CACHE_KEY,
+                JSON.stringify(bfChartEvents)
+            );
+        } catch (e) {
+            console.warn("Chart cache save error:", e);
+        }
+    };
+
+})();
