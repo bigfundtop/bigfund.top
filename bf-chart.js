@@ -472,30 +472,41 @@ if (document.readyState === "loading") {
    BIGFUND CHART - FAST CACHE
 ============================================ */
 
+/* ============================================
+   BIGFUND - INSTANT CHART CACHE
+============================================ */
+
 (function () {
 
-    const CACHE_KEY = "bf_price_chart_cache_v1";
+    const KEY = "bf_price_chart_cache_v1";
 
     // Default 1 Day
     bfChartRange = 86400;
 
-    // Show cached chart immediately
-    try {
-        const cached = localStorage.getItem(CACHE_KEY);
+    // Wait until chart is initialized
+    const originalCreate = bfCreateChart;
 
-        if (cached) {
-            const data = JSON.parse(cached);
+    bfCreateChart = function () {
 
-            if (Array.isArray(data) && data.length) {
-                bfChartEvents = data;
-                bfRenderChart();
+        originalCreate();
+
+        try {
+            const cached = localStorage.getItem(KEY);
+
+            if (cached) {
+                const data = JSON.parse(cached);
+
+                if (Array.isArray(data) && data.length) {
+                    bfChartEvents = data;
+                    bfRenderChart();
+                }
             }
+        } catch (e) {
+            console.warn("Cache error:", e);
         }
-    } catch (e) {
-        console.warn("Chart cache read error:", e);
-    }
+    };
 
-    // Save fresh history after loading
+    // Save fresh history
     const originalLoad = bfLoadPriceHistory;
 
     bfLoadPriceHistory = async function () {
@@ -504,11 +515,11 @@ if (document.readyState === "loading") {
 
         try {
             localStorage.setItem(
-                CACHE_KEY,
+                KEY,
                 JSON.stringify(bfChartEvents)
             );
         } catch (e) {
-            console.warn("Chart cache save error:", e);
+            console.warn("Cache save error:", e);
         }
     };
 
