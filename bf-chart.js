@@ -473,7 +473,9 @@ if (document.readyState === "loading") {
 ============================================ */
 
 /* ============================================
-   BIGFUND - INSTANT CHART CACHE
+   BIGFUND - ULTRA FAST INSTANT CHART CACHE
+   First Visit: Fetch → Display → Save
+   Next Visit: Cache Display → Fresh Fetch → Update
 ============================================ */
 
 (function () {
@@ -483,7 +485,23 @@ if (document.readyState === "loading") {
     // Default 1 Day
     bfChartRange = 86400;
 
-    // Wait until chart is initialized
+    // Save latest chart data
+    function bfSaveInstantCache() {
+        try {
+            const data = bfChartEvents.filter(item =>
+                item &&
+                Number.isFinite(Number(item.time)) &&
+                Number.isFinite(Number(item.price))
+            );
+
+            localStorage.setItem(KEY, JSON.stringify(data));
+
+        } catch (e) {
+            console.warn("Cache save error:", e);
+        }
+    }
+
+    // Restore cache immediately after chart initialization
     const originalCreate = bfCreateChart;
 
     bfCreateChart = function () {
@@ -496,31 +514,48 @@ if (document.readyState === "loading") {
             if (cached) {
                 const data = JSON.parse(cached);
 
-                if (Array.isArray(data) && data.length) {
+                if (Array.isArray(data) && data.length > 0) {
+
                     bfChartEvents = data;
+
+                    // Show saved chart immediately
                     bfRenderChart();
+
+                    console.log("⚡ Instant chart loaded from cache");
                 }
             }
+
         } catch (e) {
-            console.warn("Cache error:", e);
+            console.warn("Cache restore error:", e);
         }
     };
 
-    // Save fresh history
+    // Fetch fresh blockchain history in background
     const originalLoad = bfLoadPriceHistory;
 
     bfLoadPriceHistory = async function () {
 
-        await originalLoad();
-
         try {
-            localStorage.setItem(
-                KEY,
-                JSON.stringify(bfChartEvents)
-            );
+            await originalLoad();
+
+            // Save newly fetched history
+            bfSaveInstantCache();
+
+            console.log("✅ Fresh chart history updated and saved");
+
         } catch (e) {
-            console.warn("Cache save error:", e);
+            console.warn("History refresh error:", e);
         }
+    };
+
+    // Save every live price update too
+    const originalRender = bfRenderChart;
+
+    bfRenderChart = function () {
+
+        originalRender();
+
+        bfSaveInstantCache();
     };
 
 })();
